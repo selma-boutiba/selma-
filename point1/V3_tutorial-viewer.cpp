@@ -1,6 +1,13 @@
 #include <iostream>
 #include <fstream>
 #include <cmath>
+
+// [P1] Structure measure G used by Variant 3 (see computeHermiteNormalizedResidual()):
+//   1 = first-order Gauss-Hermite responses, equations (4.10)-(4.11) of Chapter 4
+//   0 = summed Gauss-Hermite kernels (w_h, w_v, w_d), the measure of Section 4.4.4
+// Rebuild the project after changing it; the first line printed at start-up shows
+// the build time, the source file compiled and the measure compiled in.
+#define P1_G_FIRST_ORDER 1
 #include <visp3/core/vpDebug.h>
 #include <visp3/core/vpConfig.h>
 #include <visp3/core/vpImage.h>
@@ -269,6 +276,10 @@ void init()
 	vpPlot ViSP_plot;
 	init_visp_plot(ViSP_plot);
 
+	// [P1] Identify the executable: build time, source file compiled, structure measure
+	std::cout << "### build " << __DATE__ << " " << __TIME__ << "   file " << __FILE__ << std::endl;
+	std::cout << "### G = " << (P1_G_FIRST_ORDER ? "first-order kernels, (4.10)-(4.11)"
+		: "summed kernels (w_h, w_v, w_d)") << std::endl;
 	Hermite();
 	HermiteDerivKernels();
 	//std::cin.get();
@@ -910,10 +921,16 @@ void computeHermiteNormalizedResidual(const vpColVector &error, vpColVector &str
 	for (unsigned int k = 0; k < nbIn; k++) {
 		const unsigned int i = bord + k / wIn;
 		const unsigned int j = bord + k % wIn;
-		// [P1] NOTE: this line builds G from the SUMMED kernels (w_h, w_v, w_d), the measure
-		// that Section 4.4.4 reports as rejected; (4.10)-(4.11) use the first-order
-		// responses g10_k, g01_k (k = 2, 3, 4), computed in init() but not used here.
+		// [P1] Structure measure, selected by P1_G_FIRST_ORDER at the top of this file:
+		// 1 = first-order responses g10_k, g01_k (k = 2, 3, 4), equations (4.10)-(4.11);
+		// 0 = summed kernels w_h, w_v, w_d, the measure reported as rejected in Section 4.4.4.
+#if P1_G_FIRST_ORDER
+		structG[k] = std::sqrt(g10_2[i][j] * g10_2[i][j] + g01_2[i][j] * g01_2[i][j]
+			+ g10_3[i][j] * g10_3[i][j] + g01_3[i][j] * g01_3[i][j]
+			+ g10_4[i][j] * g10_4[i][j] + g01_4[i][j] * g01_4[i][j]);
+#else
 		structG[k] = std::sqrt(w_h[i][j] * w_h[i][j] + w_v[i][j] * w_v[i][j] + w_d[i][j] * w_d[i][j]);
+#endif
 		sumG += structG[k];
 	}
 
