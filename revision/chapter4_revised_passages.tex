@@ -3,10 +3,8 @@
 % point, first-order structure measure, 600 iterations).
 %
 % Each block replaces the passage named in its header. The values come
-% from results/runs.md and from the logs log_v1_clean, log_v3fo_clean,
-% log_v3sum_clean, log_v1_occ and log_v3fo_occ.
-% The two blocks marked PENDING need log_v2_clean.csv and
-% log_v2_occ.csv.
+% from results/runs.md and from the seven per-iteration logs
+% (log_v1/v2/v3fo/v3sum_clean.csv and log_v1/v2/v3fo_occ.csv).
 % =====================================================================
 
 
@@ -34,7 +32,8 @@ construction no measurement is corrupted and every rejection is therefore
 mistaken: at the first iteration 13.6\% of the positions carry a mean weight
 below a quarter and 3.5\% are rejected outright. The estimator discards roughly
 one position in seven purely because the pose error is still large, and
-recovers them only as the residual distribution contracts.
+recovers them only as the residual distribution contracts. Section~4.7.2 shows
+what this costs in the speed of convergence.
 
 
 % ---------------------------------------------------------------------
@@ -93,9 +92,6 @@ likewise defined on the $N$ positions.
 
 % ---------------------------------------------------------------------
 % 4.6.2, paragraph beginning "The stopping criterion inherited"
-% PENDING: "by some 22% ... in every run" is verified for Variants 1
-% (22.0%) and 3 (21.6%, summed G 21.5%); confirm it for Variant 2 with
-% log_v2_clean.csv.
 % ---------------------------------------------------------------------
 The stopping criterion inherited from the implementation halts a run when the
 feature error falls below an absolute threshold, $\|\mathbf e\|^2<10^4$, or
@@ -107,7 +103,7 @@ iteration 600, by which point the commanded velocity has fallen below
 $10^{-3}$\,m\,s$^{-1}$ in all cases. Convergence is therefore assessed
 throughout this chapter against the commanded velocity rather than against the
 inherited threshold, and Section~4.6.4 is to be read accordingly. On the clean
-scene the pose error is nevertheless still decreasing at the cap, by some 22\%
+scene the pose error is nevertheless still decreasing at the cap, by 20 to 23\%
 over the last two hundred iterations in every run, so the values reported for
 that scene are those at iteration 600 and not asymptotic ones.
 
@@ -122,16 +118,16 @@ intensity error, which took the same value $4.04\times10^{8}$ in all three.
 % ---------------------------------------------------------------------
 % 4.7.1, "Results", first paragraph
 % (the "[?]" citation is dropped with the claim it supported)
-% PENDING: the monotone decay of the feature error is verified for
-% Variants 1 and 3; confirm it for Variant 2 with log_v2_clean.csv.
 % ---------------------------------------------------------------------
 \paragraph{Results:}
 Figures~4.3--4.5 show the camera velocities, the positioning error and the
 feature error against iteration, and Table~4.1 collects the final pose errors.
-All three variants position the camera to within 1.21\,mm and $0.53^\circ$, and
-the decay is monotone in every case: the feature error decreases at every
-iteration, and no curve plateaus before converging, rebounds, or settles on a
-secondary minimum.
+All three variants position the camera to within 1.21\,mm and $0.53^\circ$. The
+feature error decreases at every iteration of every run, and no curve rebounds
+or settles on a secondary minimum. The rotational error of Variant~2, however,
+leaves its initial value slowly: it is still $13.7^\circ$ at iteration 50, when
+those of Variants 1 and 3 have fallen to $1.4^\circ$ and $2.7^\circ$, a delay to
+which Section~4.7.2 returns.
 
 
 % ---------------------------------------------------------------------
@@ -154,7 +150,7 @@ $\lambda\simeq53$ at the first iteration to $\lambda=0.022$, $0.050$ and
 $0.033$ at iteration 600 in Variants 1, 2 and 3. Since the commanded velocity
 is in addition proportional to the residual itself, $\|\mathbf V_c\|$ decays
 much faster than the error --- between iterations 200 and 600 its logarithm
-falls 2.6 to 2.9 times as fast as that of the pose error in Variants 1 and 3,
+falls 2.6 to 3.0 times as fast as that of the pose error in all three variants,
 close to the cube that the two factors imply --- and the servo creeps while a
 small misalignment remains. The minimisation is not at fault: over the run of Variant~1 the
 feature error falls by four orders of magnitude, the commanded velocity from
@@ -236,16 +232,15 @@ conditioning of $\mathbf H_{\mathbf D}$ is not measured here.
 
 % ---------------------------------------------------------------------
 % 4.7.2, "Results", first two paragraphs
-% PENDING: "by iteration 160" is verified for Variants 1 (119) and
-% 3 (157); confirm it for Variant 2 with log_v2_occ.csv.
 % ---------------------------------------------------------------------
 \paragraph{Results:}
 Figures~4.7--4.9 show the camera velocities, the positioning error and the
 feature error against iteration, and Table~4.2 collects the final pose errors.
 All three runs converge in the sense of Section~4.6.4, the commanded velocity
-having fallen below $10^{-5}$\,m\,s$^{-1}$ by iteration 160 in every case, and
-none diverges or oscillates in pose. The separation between the three is
-entirely a separation in accuracy.
+having fallen below $10^{-5}$\,m\,s$^{-1}$ by iterations 119, 279 and 157 in
+Variants 1, 2 and 3 and fluctuating below $3.2\times10^{-5}$ thereafter, and
+none diverges or oscillates in pose. The three runs separate in accuracy, and
+the two weighted ones also in speed, as discussed below.
 
 The separation is large. The unweighted scheme settles $1249\,\mu$m and
 $1.500^\circ$ from the desired pose, against $2.50\,\mu$m and $0.0143^\circ$
@@ -293,9 +288,9 @@ but that minimising it is the wrong thing to do.
 
 % ---------------------------------------------------------------------
 % 4.7.2, paragraph "The two weighted variants are not separated by this
-% experiment" and the paragraph that follows it
+% experiment" (heading shortened) and the paragraph that follows it
 % ---------------------------------------------------------------------
-\paragraph{The two weighted variants are not separated by this experiment:}
+\paragraph{The two weighted variants are not separated in accuracy:}
 Between Variants 2 and 3 the difference is slight. Variant~3 attains the
 smaller error in both translation, $2.43\,\mu$m against $2.50\,\mu$m, a margin
 of 3\%, and rotation, $0.0133^\circ$ against $0.0143^\circ$, a margin of 8\%.
@@ -315,25 +310,48 @@ robust weighting in a direct scheme, not a ranking among robust weightings.
 
 % ---------------------------------------------------------------------
 % 4.7.2, paragraph beginning "One further observation is recorded"
-% PENDING: the comparison with Variant 2 needs the median of its
-% commanded velocity over iterations 400-600 (log_v2_occ.csv). A
-% comparison at a single iteration is not meaningful: the velocity
-% varies by two orders of magnitude from one iteration to the next.
+% (the factor of thirty-four compared single iterations; the velocity
+% varies by up to two orders of magnitude from one iteration to the
+% next, so the comparison is made on the median over iterations 400-600)
 % ---------------------------------------------------------------------
-One further observation is recorded because it qualifies the comparison above.
-Once the pose has settled the commanded velocity does not vanish but
-fluctuates: over iterations 400 to 600 it ranges from $3\times10^{-7}$ to
-$3\times10^{-5}$\,m\,s$^{-1}$ in Variant~3, with a median of
-$3.7\times10^{-6}$, while the pose error changes by less than 1\% (0.8\% in
-translation, 0.06\% in rotation). The residual velocity is therefore not
-descent that has yet to be exhausted; it produces no net progress and is a
-terminal jitter. This is consistent with the weights being recomputed from the
-current image at every iteration, so that $\mathbf D^{\mathrm H}$ continues to
-vary slightly along the trajectory even after the pose has settled --- the
-time-varying behaviour discussed in Section~4.5. The effect is small and does
-not destabilise the loop.
-% PENDING: add the corresponding median for Variant 2, and state whether the
-% jitter of Variant 3 is larger than that of Variant 2.
+One further observation is recorded because it corrects a natural reading of
+the terminal state. Once the pose has settled the commanded velocity does not
+vanish but fluctuates, by up to two orders of magnitude from one iteration to
+the next. Over iterations 400 to 600 its median is $4.2\times10^{-6}$ in
+Variant~2 and $3.7\times10^{-6}$ in Variant~3, with interquartile ranges that
+almost coincide, while the pose error of either changes by less than 2\% (1.9\%
+in translation and 0.26\% in rotation for Variant~2, 0.8\% and 0.06\% for
+Variant~3). The residual velocity is therefore not descent that has yet to be
+exhausted; it produces no net progress and is a terminal jitter, consistent
+with the weights being recomputed from the current image at every iteration, so
+that the weighting matrix continues to vary slightly along the trajectory even
+after the pose has settled --- the time-varying behaviour discussed in
+Section~4.5. The two weighted variants do not differ in it, except that
+Variant~3 shows occasional larger excursions, up to $2.8\times10^{-5}$ against
+$8.7\times10^{-6}$; the effect is small and does not destabilise the loop.
+
+
+% ---------------------------------------------------------------------
+% 4.7.2, NEW paragraph, to follow the previous one
+% ---------------------------------------------------------------------
+\paragraph{The weighted variants differ in the transient:}
+Where the two weighted variants do differ is in how they leave the initial
+pose, and the difference is the one anticipated in Section~4.3.3. Variant~2
+starts slowly: its first commanded velocity is about half that of the baseline,
+0.62 against 1.12\,m\,s$^{-1}$, and its rotational error is still $14.9^\circ$
+at iteration 50, when those of Variants 1 and 3 have fallen to $1.7^\circ$ and
+$0.9^\circ$. While the pose error is large, the residual-based estimator
+rejects the very measurements that carry the most information about it, and
+the descent is slowed until the residual distribution contracts. Variant~3
+shows no such delay: it follows the unweighted baseline through the first fifty
+iterations, brings its translational error below $10\,\mu$m at iteration 124
+against 205 for Variant~2, and its rotational error below $0.02^\circ$ at
+iteration 100 against 203. The same delay appears on the clean scene, where
+Variant~2 needs 237 iterations to bring its rotational error below $1^\circ$,
+against 64 for Variant~1 and 108 for Variant~3. A single initial pose cannot
+establish the effect as systematic, but it is the one difference between the
+two weighted variants that this experiment reveals, and it is in the proposal's
+favour.
 
 
 % ---------------------------------------------------------------------
@@ -445,8 +463,9 @@ acts retains a comparable spread however small the residuals become. An
 M-estimator with an adaptive scale does not switch itself off when the data
 cease to contain outliers; it continues to discriminate among whatever
 residuals remain. An independent trace of the same fact is reported in
-Section~4.7.2, where the commanded velocity of Variant~3 keeps fluctuating
-after its pose has ceased to improve: the weights are still changing at
+Section~4.7.2, where the commanded velocity of both weighted variants keeps
+fluctuating after their pose has ceased to improve: the weights are still
+changing at
 iteration 600, which they could not be had the weighting settled to a constant
 matrix.
 
@@ -519,9 +538,6 @@ convergence rather than being a precondition for it.}
 
 % ---------------------------------------------------------------------
 % 4.8, sentences to replace
-% PENDING: the sentence on the terminal jitter (4.8, paragraph
-% beginning "What the chapter does not establish") waits for the
-% Variant 2 log.
 % ---------------------------------------------------------------------
 % (a) "The principal result is quantitative ..." paragraph, second sentence:
 Under an occlusion covering some six per cent of the measurements, the
@@ -572,18 +588,34 @@ gain schedule inherited from the implementation and not of the weighting or of
 the features, and a gain that does not vanish with the error is the single most
 valuable improvement the chapter identifies.
 
-% (f) "What the chapter does not establish ..." paragraph, third and fourth
-%     sentences:
+% (f) "What the chapter does not establish ..." paragraph, third sentence:
 Each figure rests on one run from one initial pose, and the two weighted
 variants are not separated by the occlusion experiment: the structure-informed
 weighting attained the smaller error in both translation and rotation, by 3\%
 and 8\%, at magnitudes less than a tenth of a micrometre apart, at which the
 difference is without practical consequence and cannot be shown to be
 systematic.
-% PENDING: the next sentence of the original ("The one systematic difference
-% observed between the two is not in the proposal's favour: ... thirty-four
-% times larger ...") is no longer supported; it is to be rewritten from the
-% Variant 2 log.
+
+% (g) same paragraph, fifth sentence ("The one systematic difference observed
+%     between the two is not in the proposal's favour: ... thirty-four times
+%     larger ..."), which the logs do not support; the rest of the paragraph
+%     is unchanged:
+The one difference observed between the two is in the proposal's favour,
+though it concerns the speed of convergence rather than its outcome: the
+residual-based variant leaves the initial pose slowly, its rotational error
+still above $13^\circ$ after fifty iterations in both scenes, while the
+structure-informed variant follows the unweighted baseline and, under
+occlusion, brings its translational error below $10\,\mu$m in 124 iterations
+against 205. This is the early over-rejection that motivated the structure
+normalisation, observed in its consequence; a single initial pose cannot
+establish it as systematic.
+
+% (h) last paragraph of 4.8 ("The contribution of the chapter ..."), last
+%     sentence:
+Whether the structural information improves upon the accuracy of a generic
+estimator remains open, and the experiments needed to close it are named; that
+it shortens the transient is suggested by the present runs but not established
+by them.
 
 
 % ---------------------------------------------------------------------
@@ -629,7 +661,11 @@ Two further results qualify these findings. First, the Hermite-informed
 weighting was not shown to position more accurately than the generic Tukey
 weighting: it attained the smaller error in both translation and rotation, by
 3\% and 8\%, at magnitudes separated by less than a tenth of a micrometre and
-on the basis of a single run of each. The proposed weighting reaches a
+on the basis of a single run of each. It did, however, leave the initial pose
+faster: the Tukey weighting kept the rotational error above $13^\circ$ for the
+first fifty iterations in both scenes, whereas the Hermite-informed weighting
+followed the unweighted scheme and, under occlusion, brought the translational
+error below $10\,\mu$m in 124 iterations against 205. The proposed weighting reaches a
 comparable accuracy by a different route, suppressing measurements for the
 structure that the image lacks rather than for their disagreement with a pose
 estimate that is itself in error. Second, the slowing of the nominal runs was

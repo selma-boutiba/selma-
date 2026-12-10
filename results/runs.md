@@ -85,3 +85,41 @@ The console also prints exact (not 8-bit) values at iteration 600:
 - `gmap_v3sum_clean_600.png`: Figure 4.1 (a)
 - `gmap_v3fo_clean_600.png`: Figure 4.1 (b)
 - the other `gmap_*` files: structure maps at iterations 1 and 600 for both scenes
+
+## Per-iteration logs
+
+All seven `log_*.csv` files: 600 rows each. The pose error of row $k$ is measured after the
+velocity of iteration $k$ has been applied. $\|\mathbf v\|$ is the norm of the commanded
+velocity screw, the quantity printed as `|Tc|`.
+
+| Run | $\|\mathbf v\|$ at it. 1 | $\|\mathbf e\|^2$ decrease (decades) | $\|\mathbf v\|<10^{-3}$ from it. | $\|\mathbf v\|<10^{-5}$ from it. | Change of $\|\Delta\mathbf t\|$, $\|\Delta\boldsymbol\omega\|$ over it. 400–600 | Median $\|\mathbf v\|$, it. 400–600 |
+|---|---|---|---|---|---|---|
+| `v1_clean` | 1.06 | 3.96 | 186 | – | 22.0 %, 21.5 % | 1.70e−4 |
+| `v2_clean` | 0.573 | 3.60 | 358 | – | 23.3 %, 22.0 % | 2.53e−4 |
+| `v3fo_clean` | 0.792 | 3.79 | 244 | – | 21.6 %, 20.5 % | 2.72e−4 |
+| `v3sum_clean` | 0.900 | 3.75 | 309 | – | 21.5 %, 19.6 % | 4.26e−4 |
+| `v1_occ` | 1.12 | 1.36 | 77 | 119 | 0.002 %, < 0.001 % | 7.72e−6 |
+| `v2_occ` | 0.616 | 1.35 | 172 | 279 | 1.9 %, 0.26 % | 4.18e−6 |
+| `v3fo_occ` | 0.849 | 1.35 | 101 | 157 | 0.8 %, 0.06 % | 3.72e−6 |
+
+- **Monotonicity:** the feature error decreases at every iteration of every clean run.
+- **Cubic law:** between iterations 200 and 600 of the clean runs,
+  $d\ln\|\mathbf v\|/d\ln\|\Delta\mathbf t\|$ is 2.65–2.83 (V1), 2.90–3.01 (V2) and
+  2.77–2.87 (V3).
+- **Geometric phase under occlusion:** the translational error of V3 contracts by 0.90–0.93
+  per iteration between iterations 30 and 130 (V2: 0.93–0.96 between iterations 70 and 210),
+  down to about 2.4 µm.
+- **Variant 1 under occlusion:** its pose error is within 0.1 % of its final value from
+  iteration 106. Over iterations 400–600 its pose changes by less than $10^{-4}$ (relative),
+  and its feature error and gain by less than $10^{-5}$.
+- **Velocity after first falling below $10^{-5}$:** at most $2.5\times10^{-5}$ (V1),
+  $1.3\times10^{-5}$ (V2) and $3.2\times10^{-5}$ (V3). Over iterations 400–600 the velocity of
+  V2 has interquartile range $3.4$–$7.4\times10^{-6}$ (max $8.7\times10^{-6}$), and that of V3
+  $2.8$–$7.4\times10^{-6}$ (max $2.8\times10^{-5}$).
+
+**Transient: Variant 2 leaves the initial pose slowly**
+
+| Scene | Rotational error at it. 50 (V1 / V2 / V3) | Translational error at it. 50 (V1 / V2 / V3) | Milestones |
+|---|---|---|---|
+| clean | 1.44° / 13.74° / 2.66° | 6.36 / 68.05 / 13.40 mm | $\|\Delta\boldsymbol\omega\|<1^\circ$ at it. 64 / 237 / 108 |
+| occluded | 1.73° / 14.86° / 0.93° | 2.73 / 66.00 / 3.74 mm | $\|\Delta\mathbf t\|<10\,\mu$m at it. – / 205 / 124; $\|\Delta\boldsymbol\omega\|<0.02^\circ$ at it. – / 203 / 100 |
