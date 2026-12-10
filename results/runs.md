@@ -1,0 +1,78 @@
+# Chapter 4 reruns: results
+
+All runs use the `rerun/` files (commit `7ba0590`): corrected principal point, 600 iterations.
+The values are those printed by the programs at iteration 600 (`### it 600` lines and the
+last iteration block). Run 7 (`v3sum_clean`) and the seven `log_*.csv` files are still pending.
+
+## Pose error and control quantities at iteration 600
+
+| Run | $\Delta T_x$ (mm) | $\Delta T_y$ (mm) | $\Delta T_z$ (mm) | $\Delta\omega_x$ (deg) | $\Delta\omega_y$ (deg) | $\Delta\omega_z$ (deg) | $\|\Delta\mathbf t\|$ (mm) | $\|\Delta\boldsymbol\omega\|$ (deg) | $\|\mathbf e\|^2$ | $\lambda$ | $\mu$ | $\|\mathbf v\|$ |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| `v1_clean` | −0.0525907 | −0.0986361 | −0.748228 | 0.160347 | −0.0765575 | −0.00617542 | 0.756532 | 0.177793 | 3.81603e7 | 0.0219641 | 2.40621e−19 | 1.25918e−4 |
+| `v2_clean` | −0.0329908 | −0.117341 | −0.992783 | 0.47187 | −0.219761 | −0.0307662 | 1.00024 | 0.521443 | 8.82873e7 | 0.0500819 | 1.4831e−17 | 3.5507e−4 |
+| `v3fo_clean` | −0.0409045 | −0.0874722 | −1.19947 | −0.0194349 | −0.300624 | 0.0142579 | 1.20335 | 0.301589 | 5.66391e7 | 0.0325694 | 1.7251e−18 | 2.01557e−4 |
+| `v1_occ` | 0.640492 | 0.0855862 | −1.06858 | 0.267822 | −1.4761 | −0.026901 | 1.24877 | 1.50044 | 1.54825e10 | 2.30617 | 3.0506e−9 | 6.46104e−6 |
+| `v2_occ` | −0.000416561 | 0.00177673 | 0.00171548 | 0.0115355 | 0.00850927 | −0.000566675 | 0.00250463 | 0.0143456 | 1.57339e10 | 2.19261 | 2.36991e−9 | 3.03563e−6 |
+| `v3fo_occ` | 0.00131004 | 0.00132613 | 0.00155305 | 0.0115506 | 0.00650746 | −0.000539024 | 0.00242627 | 0.0132686 | 1.57316e10 | 2.19219 | 2.36762e−9 | 7.47398e−6 |
+
+The average time per iteration was 552, 547 and 430 ms (clean) and 531, 463 and 484 ms
+(occluded). These figures depend on machine load and on the displays.
+
+## Initial intensity error
+
+| Scene | Printed `Ne` | $\|\mathbf e_I\|^2$ at iteration 1 | RMS (grey levels) |
+|---|---|---|---|
+| clean | 45.0095 | $4.0367\times10^{8}$ | 72.50 |
+| occluded | 45.0219 | $4.0588\times10^{8}$ | 72.70 |
+
+The program prints `Ne` as $5.23\log_{10}N_e$, so $N_e = 10^{\texttt{Ne}/5.23}$.
+
+## Derived quantities
+
+- **RMS feature error per component at iteration 600** ($P=264\,000$): 12.0, 18.3 and 14.6
+  (clean); 242.2, 244.1 and 244.1 (occluded).
+- **RMS intensity error at iteration 600**, from $\lambda=\|\mathbf e_I\|^2/N_e^{0.8}$: 1.48, 2.24
+  and 1.80 (clean); 15.21, 14.83 and 14.83 (occluded).
+- **Share of depth in the translational error**, $|\Delta T_z|/\|\Delta\mathbf t\|$: 0.989, 0.993
+  and 0.997 (clean).
+- **Gain ratio, occluded over clean, at iteration 600**: 105.0 (V1), 43.8 (V2) and 67.3 (V3).
+- **Damping:** $\mu=\lambda^5N_e^{-1.2}$ holds identically in every run. The ratio of the
+  damping between the two scenes is therefore
+  $(\lambda_{occ}/\lambda_{clean})^5\,(N_e^{clean}/N_e^{occ})^{1.2}$, with
+  $(N_e^{clean}/N_e^{occ})^{1.2}=0.99347$ for all three variants.
+- **Occluded scene:** V1 lies 499 (against V2) and 515 (against V3) times further from the
+  desired pose in translation, and 105 and 113 times in rotation. Its feature error is lower
+  by 1.60 % (against V2) and 1.58 % (against V3). At iteration 600 the commanded velocity of
+  V3 is 2.46 times that of V2.
+
+## Weight statistics of Variant 3
+
+These are computed from the 8-bit weight maps over the $N=66\,000$ interior positions, each
+position carrying the mean $\bar w_p$ of its four scale weights. This is the method that
+reproduces the iteration-1 rows of the original Table 4.3 exactly.
+
+| Scene | Iteration | $\bar w$ | $\bar w_p\le0.01$ | $\bar w_p<0.25$ | $\bar w_p\ge0.99$ |
+|---|---|---|---|---|---|
+| clean | 1 | 0.768237 | 3.4636 % | 13.5500 % | 24.6697 % |
+| clean | 600 | 0.760797 | 0.9303 % | 6.4470 % | 18.5485 % |
+| occluded | 1 | 0.750531 | 4.1742 % | 16.0076 % | 26.8106 % |
+| occluded | 600 | 0.719233 | 9.4470 % | 14.1727 % | 17.8091 % |
+
+The console also prints exact (not 8-bit) values at iteration 600:
+
+| Scene | Count | Mean | $\le0.01$ | $<0.25$ | $\ge0.99$ |
+|---|---|---|---|---|---|
+| clean | over $N$ | 0.76076 | 0.933333 % | 6.70758 % | 18.7152 % |
+| clean | over $P$ | 0.76076 | 11.0489 % | 15.6367 % | 35.6686 % |
+| occluded | over $N$ | 0.719216 | 9.45 % | 14.4091 % | 17.9758 % |
+| occluded | over $P$ | 0.719216 | 18.0015 % | 21.4038 % | 35.9193 % |
+
+## Maps
+
+`maps/` holds the eight maps of runs 3 and 6 as lossless PNG (320 × 240), ready for Figures
+4.1 (b) and 4.10:
+
+- `wmap_v3fo_clean_1.png` and `wmap_v3fo_clean_600.png`: Figure 4.10 (a, b)
+- `wmap_v3fo_occ_1.png` and `wmap_v3fo_occ_600.png`: Figure 4.10 (c, d)
+- `gmap_v3fo_clean_600.png`: Figure 4.1 (b)
+- the other `gmap_*` files: structure maps at iterations 1 and 600 for both scenes
