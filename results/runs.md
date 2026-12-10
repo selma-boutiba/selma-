@@ -95,7 +95,7 @@ velocity screw, the quantity printed as `|Tc|`.
 | Run | $\|\mathbf v\|$ at it. 1 | $\|\mathbf e\|^2$ decrease (decades) | $\|\mathbf v\|<10^{-3}$ from it. | $\|\mathbf v\|<10^{-5}$ from it. | Change of $\|\Delta\mathbf t\|$, $\|\Delta\boldsymbol\omega\|$ over it. 400–600 | Median $\|\mathbf v\|$, it. 400–600 |
 |---|---|---|---|---|---|---|
 | `v1_clean` | 1.06 | 3.96 | 186 | – | 22.0 %, 21.5 % | 1.70e−4 |
-| `v2_clean` | 0.573 | 3.60 | 358 | – | 23.3 %, 22.0 % | 2.53e−4 |
+| `v2_clean` | 0.573 | 3.60 | 358 | – | 23.3 %, 22.0 % | 5.02e−4 |
 | `v3fo_clean` | 0.792 | 3.79 | 244 | – | 21.6 %, 20.5 % | 2.72e−4 |
 | `v3sum_clean` | 0.900 | 3.75 | 309 | – | 21.5 %, 19.6 % | 4.26e−4 |
 | `v1_occ` | 1.12 | 1.36 | 77 | 119 | 0.002 %, < 0.001 % | 7.72e−6 |
