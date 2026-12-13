@@ -38,7 +38,9 @@ Under occlusion $1-\lambda T_s\simeq0.912$. The weighted variants converge at ab
 | 1 (initial pose) | 5.70 % | 7.63 % | 9.73 % | 4.17 % | 1.83 % | 2.35 % |
 
 - At iteration 600 the rejected set around the occluder coincides best with `Z + 8 px`, i.e. the occluder widened by one 4-px half-width (Jaccard index 0.757, 0.851, 0.880 and 0.857 for `Z` + 4, 6, 8 and 10 px). The reviewer's explanation of the band holds; their figures (5.80 % for the zero set, 7.6 % for the occluder at the desired pose) do not.
-- At iteration 1, 16.9 % of the occluder positions (`Z + 4 px`) are rejected, against 1.4 % of the same positions in the clean run. The chapter's "under a tenth" (from $4.2-3.5=0.7$ %) does not hold; the subtraction is invalid because the occluder also changes the robust scale and hence the rejections elsewhere.
+- At iteration 1 the occluder positions (`Z + 4 px`) carry a mean weight of 0.367, against 0.848 for the same positions in the clean run. Of them, 55.6 % are held below a quarter weight (clean run: 5.6 %), and 16.9 % are rejected outright (clean run: 1.4 %).
+  - The occluder therefore already stands out at iteration 1, as a dark region, although it is not yet rejected.
+  - The chapter's "almost indistinguishable" and "under a tenth" (from $4.2-3.5=0.7$ %) do not hold. The subtraction is invalid because the occluder also changes the robust scale and hence the rejections elsewhere.
 - The chapter's 7.4 % (initial pose) and 5.80 % (desired pose) need a direct count of the occluder in the rendered images (experiment C2).
 
 ## 4. Variant 3 weights against $G$ (review item 3)

@@ -1,21 +1,36 @@
 % =====================================================================
 % Chapter 4: revised passages after the reruns (corrected principal
-% point, first-order structure measure, 600 iterations).
+% point, first-order structure measure, 600 iterations) and after the
+% external review.
 %
 % Each block replaces the passage named in its header. The values come
-% from results/runs.md and from the seven per-iteration logs
-% (log_v1/v2/v3fo/v3sum_clean.csv and log_v1/v2/v3fo_occ.csv).
+% from results/runs.md, results/review_checks.md, the seven logs in
+% results/logs/ and the maps in results/maps/pgm/.
+%
+% Changes to make throughout the chapter source, not repeated below:
+%  - "disc", "occluding disc"  ->  "occluder" (the occluder is elliptical);
+%  - the weighted control law cited as "(4)"  ->  "(4.4)";
+%  - the scale index: s instead of k in (4.8), (4.12)-(4.15) and Section 4.4,
+%    k remaining the summation and iteration index, as in Chapter 5;
+%  - "measurements"  ->  "positions" wherever positions are counted;
+%  - "1249 um" -> "1250 um" and "1.500 deg" -> "1.50 deg" (three significant
+%    figures, as in Table 4.2).
+%
+% Lines beginning %%% VERIFY mark statements that await the new runs
+% (C1: weight maps of Variant 2; C2: occluder counted in the rendered
+% images; clean runs with a floor on the gain; Variant 1 with the old
+% principal point). Keep them as comments until then.
 % =====================================================================
 
 
 % ---------------------------------------------------------------------
 % 4.3.2, paragraph beginning "This dilation is directly observable"
-% (the factor 1.5 becomes 1.6, as measured in 4.7.3)
+% (the band is measured against the occluder itself, Section 4.7.3)
 % ---------------------------------------------------------------------
 This dilation is directly observable in the weight maps of Section~4.7.3.
-At convergence the rejected region forms a band around the occluding disc
-some two filter half-widths wide, and exceeds the occluded region itself by a
-factor of about 1.6 --- the measurement is reported there. It should be noted
+At convergence the rejected region around the occluder coincides with the
+occluder widened by the half-width of the filter support, as the measurement
+reported there shows. It should be noted
 that the two sets coincide only at convergence: while the pose error is still
 large the robust scale is large in proportion and the rejected set is
 \emph{smaller} than the occluded one, so the dilation bounds what the
@@ -24,16 +39,57 @@ instant.
 
 
 % ---------------------------------------------------------------------
-% 4.3.3, second paragraph, last two sentences ("measurements" becomes
-% "positions": the percentages are counted over the N positions)
+% 4.3.3, second paragraph, last two sentences (the 13.6% and 3.5% are
+% weights of Variant 3, not of the estimator discussed in 4.3.3)
 % ---------------------------------------------------------------------
-Section~4.7.3 measures it directly on an unoccluded target, where by
-construction no measurement is corrupted and every rejection is therefore
-mistaken: at the first iteration 13.6\% of the positions carry a mean weight
-below a quarter and 3.5\% are rejected outright. The estimator discards roughly
-one position in seven purely because the pose error is still large, and
-recovers them only as the residual distribution contracts. Section~4.7.2 shows
-what this costs in the speed of convergence.
+The effect is not hypothetical. On an unoccluded target, where by construction
+no measurement is corrupted, the residual-based weighting delays the start of
+the servo: its rotational error is still $13.7^\circ$ after fifty iterations,
+against $1.4^\circ$ without weighting (Section~4.7.1), a delay consistent with
+the rejection of valid measurements while the pose error is large. The weights
+of that variant were not recorded, so where its rejections fall is not shown
+here. In the structure-informed variant of Section~4.4 the early
+down-weighting falls on positions of weak structure instead (Section~4.7.3).
+%%% VERIFY (C1): replace the sentence on the weights of the residual-based
+%%% variant by their statistics.
+
+
+% ---------------------------------------------------------------------
+% 4.4.2, "The two measures compared": text unchanged. Recomputed on the new
+% iteration-1 maps the four statistics are 6.3, 62.4, 26.3 and 18.2%, against
+% 6.2, 62.8, 26.2 and 18.8% (results/review_checks.md, section 5). Figure 4.1
+% must therefore show the iteration-1 maps: results/maps/gmap_v3sum_clean_1.png
+% (a) and gmap_v3fo_clean_1.png (b).
+% ---------------------------------------------------------------------
+%%% no text change
+
+
+% ---------------------------------------------------------------------
+% 4.4.3, paragraph beginning "In the configurations considered here the
+% occluded region is a uniform area", from its first sentence to "... which
+% Section 4.7.3 measures." (Variant 2 rejects the occluder without the
+% inflation; the occluder is down-weighted, not ignored, at the first
+% iteration)
+% ---------------------------------------------------------------------
+In the configurations considered here the occluded region is a uniform area of
+the target surface. Since $G$ is built from zero-mean kernels, its response
+vanishes at every position whose $9\times9$ support lies wholly inside that
+area, whatever its intensity; there $\bar G$ meets the floor (4.13), the
+residual is inflated tenfold, and the measurement is strongly down-weighted.
+It is the uniformity of the region and not its brightness that produces this:
+a uniform bright occluder would be treated identically. The inflation is not,
+however, necessary for the rejection of the occluder: the residual-based
+estimator of Section~4.3, which has no structure information, also rejects it
+by convergence, as its final accuracy in Section~4.7.2 shows. Nor is the
+rejection immediate. While the pose error is large the residual is large over
+the whole image and the robust scale $\hat s_{\tilde e}$ is large in
+proportion, so that the occluder is already down-weighted at the first
+iteration but few of its measurements are rejected outright; it is rejected
+entirely as the pose converges and the scale falls, which Section~4.7.3
+measures. How much of the early down-weighting is due to the inflation, and how
+much to the residual alone, is not established here.
+%%% VERIFY (C1): the Variant 2 weights of the occluder at the first iteration
+%%% settle the last sentence.
 
 
 % ---------------------------------------------------------------------
@@ -52,8 +108,8 @@ comparison. The first is that the argument of the preceding paragraph fails
 for it: a local average of the intensity bears no relation to the norm of a row
 of $\mathbf L_R$, so the weighting would down-weight dark regions rather than
 uninformative ones, and would behave differently on a scene in which
-brightness and texture were uncorrelated. The second is that it does not
-approach the identity when there is nothing to reject: at convergence on a
+brightness and texture were uncorrelated. The second is that it departs
+further from the identity when there is nothing to reject: at convergence on a
 clean target it still rejects 2.5\% of the positions and holds 11.3\% below a
 quarter weight, against 0.9\% and 6.4\% for the measure adopted, because
 brightness does not change as the pose converges. As to the difference in
@@ -69,19 +125,22 @@ properties above.
 Section~4.7.3 reports that on an unoccluded target, with the structure
 normalisation active, 13.6\% of the positions still carry a mean weight below a
 quarter at the first iteration and 3.5\% are rejected outright, every one of
-them valid.
+them valid. They are, however, positions of weak structure, which together
+carry 0.5\% of the structure energy $\sum_pG(p)^2$.
 
 
 % ---------------------------------------------------------------------
 % 4.6.2, paragraph beginning "The images are 320 x 240 pixels"
 % ---------------------------------------------------------------------
-The images are $320\times240$ pixels and the filters have $9\times9$ support,
-so the ten-pixel border they cannot reach leaves an interior of
+The images are $320\times240$ pixels. The implementation excludes a border of
+ten pixels, wider than the reach of the filters --- four pixels for the
+$9\times9$ kernels, a few more where they are applied to the image derivatives
+in the interaction matrix --- which leaves an interior of
 $220\times300=66\,000$ positions carrying measurements. With four scale
-responses at each position, $\mathbf e$ and the rows of $\mathbf L_R$ have
-dimension $P=4N=264\,000$, with $N=66\,000$ the quantity of (4.12). The
-responses are stacked scale by scale, rows $(k-1)N+1$ to $kN$ holding those at
-scale $\sigma_k$, and the positions are taken row by row within each block. The
+responses at each position, $\mathbf e$ has dimension $P=4N=264\,000$ and
+$\mathbf L_R$ has $P$ rows, with $N=66\,000$ the quantity of (4.12). The
+responses are stacked scale by scale, rows $(s-1)N+1$ to $sN$ holding those at
+scale $\sigma_s$, and the positions are taken row by row within each block. The
 measurement in row $j$ is therefore taken at position $p_{j'}$,
 $j'=((j-1)\bmod N)+1$, and the four measurements at a position share the
 factor $\bar G(p_{j'})$ of (4.14). The weight maps and the percentages of
@@ -106,6 +165,68 @@ inherited threshold, and Section~4.6.4 is to be read accordingly. On the clean
 scene the pose error is nevertheless still decreasing at the cap, by 20 to 23\%
 over the last two hundred iterations in every run, so the values reported for
 that scene are those at iteration 600 and not asymptotic ones.
+
+
+% ---------------------------------------------------------------------
+% 4.6.2, NEW sentence, at the end of the paragraph on the implementation
+% ---------------------------------------------------------------------
+The interaction matrix is computed with the principal point at
+$(u_0,v_0)=(160,120)$ pixels. An earlier implementation exchanged the row and
+column coordinates in this computation, which displaced the principal point by
+40 pixels along each axis; all results of this chapter were produced after its
+correction.
+%%% VERIFY (Variant 1 with the old principal point): if the results of
+%%% Chapter 3 were produced with the same code, add that Variant 1 does not
+%%% reproduce them for this reason.
+
+
+% ---------------------------------------------------------------------
+% 4.6.3, sentence "it covers 7.4% of the measurements at the initial pose
+% and 5.80% at the desired pose"; the same figures in the first paragraph of
+% 4.7.2, the caption of Table 4.2, 4.8 (a) ("some six per cent") and the
+% General Conclusion ("5.8 to 7.4%")
+% ---------------------------------------------------------------------
+%%% no text change until verified.
+%%% VERIFY (C2): count the occluder in the rendered images at iterations 1
+%%% and 600 and replace both figures. The structure maps bound it from below
+%%% at 7.6% of the N positions at the initial pose and 6.2% at the desired
+%%% pose (results/review_checks.md, section 3); if the chapter's figures are
+%%% fractions of the 76 800 pixels, write "of the image", not "of the
+%%% measurements".
+
+
+% ---------------------------------------------------------------------
+% 4.6.4, sentence "The final pose error is the primary criterion, and a word
+% is needed on why it is the only one." 
+% ---------------------------------------------------------------------
+The final pose error is the criterion of accuracy, and a word is needed on why
+the feature error cannot take its place.
+
+
+% ---------------------------------------------------------------------
+% 4.6.4, NEW paragraph at the end of the subsection (declares the two
+% quantities on the course of a run used in Section 4.7)
+% ---------------------------------------------------------------------
+Two further quantities describe the course of a run rather than its outcome.
+The speed of the transient is recorded as the number of iterations after which
+the translational or the rotational pose error first falls below a threshold.
+The rate of the final approach is compared with the one that the gain law
+prescribes: once the damping is negligible, a step removing the fraction
+$\lambda_kT_s$ of the error at iteration $k$ would reduce it by the factor
+$\prod_{k=a}^{b-1}(1-\lambda_kT_s)$ between iterations $a$ and $b$, and the
+ratio
+\begin{equation}
+\kappa=\frac{\ln\left(\epsilon_b/\epsilon_a\right)}
+{\ln\prod_{k=a}^{b-1}\left(1-\lambda_kT_s\right)},
+\label{eq:kappa}
+\end{equation}
+where $\lambda_k$ is the logged gain and $\epsilon_k$ the translational or the
+rotational distance at iteration $k$ from the pose at which the run comes to
+rest --- the desired pose on the clean scene, the pose reached at iteration 600
+under occlusion --- measures the rate achieved as a fraction of the prescribed
+one. The thresholds and the windows used in Section~4.7 were chosen after the
+runs, on a single initial pose, so the differences they reveal are reported as
+observations; a study over several initial poses must fix them beforehand.
 
 
 % ---------------------------------------------------------------------
@@ -212,14 +333,26 @@ Depth and tilt are the directions least well constrained by a fronto-parallel
 photometric measurement, since a small retreat and a small tilt produce image
 changes of comparable form.
 
-Removing measurements can only worsen the conditioning of directions that were
-already the weakest, and it is in precisely those that the weighted variants
-lose accuracy, while the in-plane translational components stay below 0.12\,mm
-in every variant. The penalty for weighting a clean scene is therefore not a
-uniform loss of precision but a further softening of the degrees of freedom
-that a direct scheme constrains least securely. This is consistent with the
-rank argument of Section~4.5, though it is not established by it: the
-conditioning of $\mathbf H_{\mathbf D}$ is not measured here.
+The concentration of the error on depth and tilt is not an offset of the final
+pose. On the clean scene the reference is rendered at the desired pose by the
+same simulator, so that the feature error vanishes there and the desired pose
+is the equilibrium of every variant. The errors of Table~4.1 are values of a
+decay still in progress at the cap, whose composition no longer changes:
+between iterations 200 and 600 every component falls to between 0.40 and 0.52
+of its value in the three variants, the only exception being the small rotation
+about the $x$ axis in Variant~3. The weighting acts on the rate of that decay.
+Were the interaction matrix the exact Jacobian of the feature error, the
+damping being negligible, the error would contract by the factor
+$1-\lambda_kT_s$ at iteration $k$ whatever the weights, and the ratio $\kappa$
+of~\eqref{eq:kappa} would equal one. Over iterations 200 to 400 and 400 to 600
+it is 1.12 to 1.15 in Variant~1, but 0.49 to 0.55 in Variant~2 and 0.71 to 0.76
+in Variant~3, with the same value in both intervals. That the unweighted rate
+exceeds the prescribed one shows that the interaction matrix is not the exact
+Jacobian along the direction of the error, and once it is not, the step depends
+on the weights. The cost of weighting a clean scene is therefore a slower
+approach to the desired pose, which persists for as long as the weights remain
+active, and not a displacement of the pose at which the servo comes to rest.
+%%% Composition and kappa: results/review_checks.md, sections 1 and 2.
 
 
 % ---------------------------------------------------------------------
@@ -242,8 +375,8 @@ Variants 1, 2 and 3 and fluctuating below $3.2\times10^{-5}$ thereafter, and
 none diverges or oscillates in pose. The three runs separate in accuracy, and
 the two weighted ones also in speed, as discussed below.
 
-The separation is large. The unweighted scheme settles $1249\,\mu$m and
-$1.500^\circ$ from the desired pose, against $2.50\,\mu$m and $0.0143^\circ$
+The separation is large. The unweighted scheme settles $1250\,\mu$m and
+$1.50^\circ$ from the desired pose, against $2.50\,\mu$m and $0.0143^\circ$
 for Tukey weighting and $2.43\,\mu$m and $0.0133^\circ$ for the
 Hermite-informed weighting: a factor of about five hundred in translation, and
 of between 105 and 113 in rotation, between the baseline and either weighted
@@ -276,11 +409,13 @@ final value by iteration 106, and between iterations 400 and 600 its pose
 changes by less than one part in $10^4$, and its feature error and gain by less
 than one part in $10^5$: the run is not still converging towards the right
 answer, it has finished converging on the wrong one. Two consequences follow.
-The first is practical: no criterion computed from the same corrupted
-measurements that drive the control can detect this failure, which is the
-argument of Section~4.6.4 met here as a measurement rather than asserted, since
-a practitioner monitoring the residual would conclude that the unweighted run
-was the most successful of the three. The second is that the comparison
+The first is practical: the value of the cost cannot reveal this failure, which
+is the argument of Section~4.6.4 met here as a measurement rather than
+asserted, since a practitioner monitoring the residual would conclude that the
+unweighted run was the most successful of the three. The failure is hidden in
+the sum of the residuals, not in the residuals themselves: their spatial
+distribution, which the weight maps of Section~4.7.3 display, isolates the
+occluder at convergence. The second is that the comparison
 vindicates the formulation of Section~4.2 as a problem of estimation rather
 than of optimisation: the difficulty is not that the cost is hard to minimise,
 but that minimising it is the wrong thing to do.
@@ -299,7 +434,7 @@ to position more accurately than generic Tukey weighting under occlusion.
 
 The comparison should be given its proper weight, which is slight. Both
 weighted variants recover the desired pose to within three micrometres and two
-hundredths of a degree, against $1249\,\mu$m and $1.5^\circ$ for the baseline.
+hundredths of a degree, against $1250\,\mu$m and $1.5^\circ$ for the baseline.
 A difference of less than a tenth of a micrometre between them is without
 practical consequence at that scale, rests on a single run of each, and is not
 of a size that this experiment can establish as systematic; the difference
@@ -340,11 +475,13 @@ pose, and the difference is the one anticipated in Section~4.3.3. Variant~2
 starts slowly: its first commanded velocity is about half that of the baseline,
 0.62 against 1.12\,m\,s$^{-1}$, and its rotational error is still $14.9^\circ$
 at iteration 50, when those of Variants 1 and 3 have fallen to $1.7^\circ$ and
-$0.9^\circ$. While the pose error is large, the residual-based estimator
-rejects the very measurements that carry the most information about it, and
-the descent is slowed until the residual distribution contracts. Variant~3
-shows no such delay: it follows the unweighted baseline through the first fifty
-iterations, brings its translational error below $10\,\mu$m at iteration 124
+$0.9^\circ$. This is consistent with the residual-based estimator rejecting, while the pose
+error is large, the very measurements that carry the most information about
+it, so that the descent is slowed until the residual distribution contracts;
+its weight maps, which were not recorded, would show it directly. Variant~2
+also approaches its equilibrium more slowly afterwards, as the remark below
+shows. Variant~3 shows no such delay: it stays close to the unweighted
+baseline through the first fifty iterations, brings its translational error below $10\,\mu$m at iteration 124
 against 205 for Variant~2, and its rotational error below $0.02^\circ$ at
 iteration 100 against 203. The same delay appears on the clean scene, where
 Variant~2 needs 237 iterations to bring its rotational error below $1^\circ$,
@@ -358,9 +495,10 @@ favour.
 % 4.7.2, paragraph "A remark on the two configurations"
 % ---------------------------------------------------------------------
 \paragraph{A remark on the two configurations:}
-For the weighted variants the final errors of Table~4.2 are between two and
-three orders of magnitude smaller than those of Table~4.1, and the two tables
-must not be read as though occlusion had improved the positioning. The
+For the weighted variants the final translational errors of Table~4.2 are
+between two and three orders of magnitude smaller than those of Table~4.1, and
+the rotational errors between 23 and 36 times smaller; the two tables must not
+be read as though occlusion had improved the positioning. The
 explanation lies in the adaptive gain, and it is the mechanism identified in
 Section~4.7.1. There the run was found to slow not because the residual had
 been minimised but because the gain decayed with it: $\lambda\propto
@@ -374,10 +512,17 @@ is computed from that intensity error and is held up by it, while the
 weighting removes the same measurements from the descent direction. The servo
 therefore continues to drive on the valid measurements at an undiminished
 gain, the cubic collapse of the nominal case is replaced by a velocity
-proportional to the error alone, and the run converges geometrically --- the
-translational error of Variant~3 contracts by a factor of about 0.92 per
-iteration between iterations 30 and 130 --- until it meets the limits of the
-simulation, at a few micrometres, rather than those of the gain schedule.
+proportional to the error alone, and the run converges geometrically until it
+reaches an equilibrium a few micrometres from the desired pose. Between
+iterations 50 and 110 the translational error of Variant~3 contracts by 0.920
+to 0.929 per iteration, and that of Variant~2, between iterations 110 and 190,
+by 0.941 to 0.958, against $1-\lambda T_s\simeq0.912$ for $\lambda\simeq2.2$
+and $T_s=0.04$\,s: under occlusion as on the clean scene, the weighting holds
+the approach below the rate the gain prescribes. Variants~2 and~3 end with
+almost the same rotational error about the $x$ axis, $0.01154^\circ$ and
+$0.01155^\circ$, which points to a floor common to both; whether it is a
+residual of the rendering or the weight still carried by corrupted
+measurements is not separated here.
 
 The measurements confirm this. At iteration 600 the intensity error stands at
 15.2, 14.8 and 14.8 grey levels root-mean-square in the three occluded runs,
@@ -390,26 +535,31 @@ ratio of the gain only by the factor
 $(N_e^{\mathrm{clean}}/N_e^{\mathrm{occ}})^{1.2}=0.993$, which reflects the
 slightly different initial intensity errors of the two scenes.
 
-Three observations follow. First, the micrometre accuracies of Table~4.2 are a
-property of the gain schedule under a persistent residual and are not evidence
+Three observations follow. First, the micrometre accuracies of Table~4.2 are
+attributed to the gain schedule under a persistent residual and are not evidence
 that occlusion assists convergence; the comparison that matters is between the
 three variants of that table, run under identical conditions, and not between
 the two tables. Second, the same mechanism explains why Variant~1 fails as
 sharply as it does rather than merely drifting: it too enjoys the sustained
 gain, and it uses it to converge efficiently upon the displaced minimum. Third,
-and more usefully, the slowing reported in Section~4.7.1 is thereby shown to be
-a limitation of the gain schedule inherited from the implementation and not of
-the weighting or of the features, since holding $\lambda$ up --- by whatever
-means --- improved the final accuracy of the weighted variants by more than two
-and a half orders of magnitude.
+the slowing reported in Section~4.7.1 has two sources. The gain schedule
+inherited from the implementation makes the final approach algebraic, since
+$\lambda\propto\|\mathbf e_I\|^2$; the weighting lowers its rate, $\kappa$
+being 0.46 to 0.64 in Variant~2 and 0.71 to 0.87 in Variant~3, in either scene,
+against 1.12 to 1.15 without weighting. That a gain held up would bring the
+clean runs to the accuracy of Table~4.2 is a prediction of this account, not a
+result, since the two tables differ in the scene as well as in the gain; runs
+on the clean scene with a floor on the gain would test it.
+%%% VERIFY (gain floor): replace the last sentence by the clean runs with a
+%%% floored gain.
 
 
 % ---------------------------------------------------------------------
-% Table 4.2, body
+% Table 4.2, body (three significant figures)
 % ---------------------------------------------------------------------
-1 --- none    & 640.49    & 85.586 & $-1068.58$ & $+0.26782$  & $-1.47610$  & $-0.02690$  & 1248.8 & 1.50044 \\
-2 --- Tukey   & $-0.4166$ & 1.7767 & 1.7155     & $+0.011536$ & $+0.008509$ & $-0.000567$ & 2.505  & 0.014346 \\
-3 --- Hermite & 1.3100    & 1.3261 & 1.5531     & $+0.011551$ & $+0.006507$ & $-0.000539$ & 2.426  & 0.013269 \\
+1 --- none    & 640      & 85.6 & $-1070$ & $+0.268$  & $-1.48$    & $-0.0269$   & 1250 & 1.50   \\
+2 --- Tukey   & $-0.417$ & 1.78 & 1.72    & $+0.0115$ & $+0.00851$ & $-0.000567$ & 2.50 & 0.0143 \\
+3 --- Hermite & 1.31     & 1.33 & 1.55    & $+0.0116$ & $+0.00651$ & $-0.000539$ & 2.43 & 0.0133 \\
 
 
 % ---------------------------------------------------------------------
@@ -418,25 +568,44 @@ and a half orders of magnitude.
 Figure~4.10 collects the four maps: the grey level of each position is the mean
 $\bar w_p$ of the weights of its four scale responses, white denoting a
 position retained at $\bar w_p=1$ and black one rejected at $\bar w_p=0$, and
-the ten-pixel border that the $9\times9$ filters cannot reach carries no
-measurement and is excluded. The accompanying statistics are collected in
+the ten-pixel border excluded by the implementation, which carries no
+measurement, appears in mid-grey. The accompanying statistics are collected in
 Table~4.3.
 
 
 % ---------------------------------------------------------------------
 % 4.7.3, paragraph "At the start of the servo the estimator cannot tell
-% the two scenes apart" (iteration-1 values unchanged; "measurements"
-% becomes "positions")
+% the two scenes apart" and the paragraph that follows it ("The reason is
+% the robust scale"): the occluder already stands out at the first
+% iteration (results/review_checks.md, sections 3 and 4)
 % ---------------------------------------------------------------------
-\paragraph{At the start of the servo the estimator cannot tell the two scenes apart:}
-At iteration 1 the clean and the occluded maps are almost indistinguishable:
-the mean weight is 0.768 against 0.751, and the fraction of positions rejected
-outright is 3.5\% against 4.2\%. In neither case does the occluder stand out.
-The clean run provides the control that makes this precise: it rejects 3.5\%
-with nothing present to reject, so of the 4.2\% rejected in the occluded run at
-most 0.7\% can be attributed to the occluder --- under a tenth of the 7.4\% of
-the image it covers at this pose. The occluder is, at the first iteration, very
-largely retained.
+\paragraph{At the start of the servo the occluder is down-weighted but not rejected:}
+At iteration 1 the two maps differ little as a whole: the mean weight is 0.768
+on the clean scene against 0.751 on the occluded one, and the fraction of
+positions rejected outright is 3.5\% against 4.2\%. The occluder nevertheless
+stands out, as a dark region. The clean run, taken at the same pose, provides
+the control: the positions that the occluder covers carry a mean weight of
+0.367 in the occluded run against 0.848 in the clean one, and 55.6\% of them
+are held below a quarter weight, against 5.6\%, but only 16.9\% are rejected
+outright, against 1.4\%. The occluder is thus strongly down-weighted from the
+first iteration, yet still largely retained. A comparison of the totals would
+understate this, since the occluder also enlarges the robust scale and so
+reduces the rejections elsewhere in the image.
+
+The reason is the robust scale. With the initial misalignment of some 41 pixels
+the residual is large over the whole image, so the median absolute deviation
+(4.8) is large in proportion and few measurements are extreme relative to it.
+On the clean scene, where nothing is to be rejected, the early down-weighting
+falls on positions of weak structure: every outright rejection lies where
+$\bar G<0.3$, the 13.6\% of the positions held below a quarter weight carry
+0.5\% of the structure energy $\sum_pG(p)^2$, and $\sum_p\bar w_p^2G(p)^2$
+remains 93\% of $\sum_pG(p)^2$. The structure normalisation thus confines the
+early down-weighting to the positions that, by the argument of
+Section~4.4.1, inform the pose least. Whether the residual-based estimator,
+whose difficulty Section~4.3.3 anticipates, places it on strongly structured
+positions instead is not established, since its weights were not recorded.
+%%% The occluder positions are the zero set of G widened by four pixels, a
+%%% lower bound on the occluder. VERIFY (C1): Variant 2 weights against G.
 
 
 % ---------------------------------------------------------------------
@@ -448,7 +617,7 @@ At iteration 600 the clean scene rejects 0.9\% of the positions outright,
 against 3.5\% at the first iteration, and holds 6.4\% below a quarter weight,
 against 13.6\%: the map is white but for a tracery along the edges, where a
 residual misalignment of a fraction of a pixel still registers. Outright
-rejection of valid measurements has fallen by three quarters, and
+rejection of valid positions has fallen by three quarters, and
 down-weighting below a quarter by half, without ceasing.
 
 It has not, however, given way to the identity, and the distinction matters.
@@ -456,7 +625,7 @@ The mean weight at convergence is 0.761, and only 18.5\% of the positions carry
 a weight above 0.99 --- fewer, not more, than the 24.7\% at the first
 iteration. What has changed is the shape of the distribution rather than its
 centre: the extremes at both ends have been drawn in, leaving the bulk of the
-measurements at intermediate weights. This is structural and not accidental.
+positions at intermediate weights. This is structural and not accidental.
 The scale is estimated from the residuals themselves, so it contracts as they
 do, and the ratio $\tilde e_j/\hat s_{\tilde e}$ on which the Tukey function
 acts retains a comparable spread however small the residuals become. An
@@ -471,20 +640,39 @@ matrix.
 
 
 % ---------------------------------------------------------------------
-% 4.7.3, paragraph beginning "The occluded scene at the same iteration"
-% NOTE: the width of the band ("some eight pixels") was measured on the
-% earlier maps and has not been re-measured.
+% 4.7.3, paragraph beginning "The observation accounts for a result of
+% Section 4.7.1" (the cost is a slower approach, not a permanent offset)
 % ---------------------------------------------------------------------
-The occluded scene at the same iteration rejects 9.4\%. The occluder appears as
-a solid, sharply bounded black region, and the rejection is no longer diffuse:
-it has concentrated onto the measurements that are corrupted. The rejected area
-exceeds the 5.80\% that the occluder covers at this pose by a factor of 1.6,
-the excess forming a band around it some eight pixels wide. Part of this is to
-be expected: a filter whose $9\times9$ support straddles the boundary responds
-to the occluder although its centre lies outside it, so a band of up to the
-four-pixel half-width of the support must be rejected with it. The measured
-band is wider than that argument accounts for, and the remainder is not
-explained here.
+The observation accounts for a result of Section~4.7.1 that was there reported
+without explanation. On the clean scene the weighted variants approach the
+desired pose more slowly than the baseline, at 0.49 to 0.76 of the rate the
+gain prescribes against 1.12 to 1.15, and the penalty does not vanish as the
+pose error falls, because the weighting is still active at convergence: a
+weighted variant continues to set aside measurements that the unweighted scheme
+retains, right down to the iteration cap. The cost of robustness on a clean
+scene is therefore not an offset of the pose at which the servo comes to rest,
+which remains the desired pose, but a slower approach to it, and it is the
+price paid for the two orders of magnitude recovered under occlusion.
+
+
+% ---------------------------------------------------------------------
+% 4.7.3, paragraph beginning "The occluded scene at the same iteration"
+% (re-measured on the new maps: results/review_checks.md, section 3)
+% ---------------------------------------------------------------------
+The occluded scene at the same iteration rejects 9.4\% of the positions, of
+which 1.3\% lie away from the occluder, a share comparable to the 0.9\% of the
+clean scene. The occluder appears as a solid, sharply bounded black region, and
+the rejection is no longer diffuse: it has concentrated onto the positions that
+are corrupted, and its extent is accounted for by the support of the filters.
+The structure measure vanishes only at the positions whose $9\times9$ support
+lies wholly inside the occluder, 4.5\% of the positions, which are separated
+from its boundary by the four-pixel half-width of the support; and a filter
+whose support straddles the boundary responds to the occluder although its
+centre lies outside it, so the corrupted positions extend one further
+half-width beyond the boundary. The zero set of $G$ widened by eight pixels
+covers 8.05\% of the positions and coincides with the rejected region around
+the occluder, the ratio of their intersection to their union being 0.88; no
+part of the band remains unexplained.
 
 
 % ---------------------------------------------------------------------
@@ -492,11 +680,12 @@ explained here.
 % preceding sections are read"
 % ---------------------------------------------------------------------
 Two consequences follow for how the preceding sections are read. First, the
-cost identified in Section~4.3.3 has two parts of different character. The
-over-rejection of valid measurements early in the servo is in part transient,
+cost of weighting a clean scene has two parts of different character. The
+early down-weighting of valid positions is in part transient,
 the fraction of the clean scene held below a quarter weight falling from 13.6\%
 to 6.4\% between the first iteration and the cap; the residual down-weighting,
-by contrast, persists, for the reason given above. Second, the failure of
+by contrast, persists, for the reason given above, and with it the slower
+approach of Section~4.7.1. Second, the failure of
 Variant~1 under occlusion reported in Section~4.7.2 is not attributable to any
 single catastrophic iteration but to the accumulation of a bias that the
 weighted variants remove progressively, and which they remove most effectively
@@ -509,8 +698,9 @@ precisely when the remaining pose error is smallest.
 \caption{Distribution of the Tukey weights of Variant~3 over the $N=66\,000$
 interior positions, the weight of a position being the mean $\bar w_p$ of the
 weights of its four scale responses, evaluated on the maps of Figure~4.10, for
-the clean and occluded scenes at the first and last iteration. The occluding
-disc covers 7.4\% of the positions at the first iteration.}
+the clean and occluded scenes at the first and last iteration. The occluder
+covers 7.4\% of the positions at the first iteration.}
+%%% VERIFY (C2): the occluder fraction at the first iteration.
 Scene & Iteration & $\bar w$ & $\bar w_p\le0.01$ & $\bar w_p<0.25$ & $\bar w_p\ge0.99$ \\
 clean    & 1   & 0.768 & 3.5\% & 13.6\% & 24.7\% \\
 clean    & 600 & 0.761 & 0.9\% &  6.4\% & 18.5\% \\
@@ -522,18 +712,19 @@ occluded & 600 & 0.719 & 9.4\% & 14.2\% & 17.8\% \\
 % Figure 4.10, caption
 % Panels: results/maps/wmap_v3fo_clean_1.png, wmap_v3fo_clean_600.png,
 %         wmap_v3fo_occ_1.png, wmap_v3fo_occ_600.png
-% Figure 4.1 panels: gmap_v3sum_clean_600.png (a), gmap_v3fo_clean_600.png (b)
+% Figure 4.1 panels: gmap_v3sum_clean_1.png (a), gmap_v3fo_clean_1.png (b)
+% (iteration 1, the maps on which the statistics of Section 4.4.2 hold)
 % ---------------------------------------------------------------------
 \caption{Tukey weights of Variant~3 displayed at their image positions, the
 grey level of a position being the mean of the weights of its four scale
 responses: white denotes retained positions, black rejected ones, and mid-grey
-the filter border, which carries no measurement. At the first iteration (left
-column), the clean and occluded scenes are almost indistinguishable: the
-occluder is not yet isolated because the residual is large over much of the
-image and the corresponding robust scale is large. At iteration 600 (right
-column), the clean scene rejects 0.9\% of the positions, whereas the occluded
-scene rejects the occluding disc. The discrimination thus emerges through
-convergence rather than being a precondition for it.}
+the border, which carries no measurement. At the first iteration (left
+column), the occluder is already down-weighted and appears as a dark region,
+but few of its positions are rejected outright, because the residual is large
+over much of the image and the robust scale is large in proportion. At
+iteration 600 (right column), the clean scene rejects 0.9\% of the positions,
+whereas the occluded scene rejects the occluder entirely. The discrimination
+thus begins at the first iteration and is completed through convergence.}
 
 
 % ---------------------------------------------------------------------
@@ -541,7 +732,7 @@ convergence rather than being a precondition for it.}
 % ---------------------------------------------------------------------
 % (a) "The principal result is quantitative ..." paragraph, second sentence:
 Under an occlusion covering some six per cent of the measurements, the
-unweighted scheme settles $1249\,\mu$m and $1.50^\circ$ from the desired pose,
+unweighted scheme settles $1250\,\mu$m and $1.50^\circ$ from the desired pose,
 while both weighted variants settle within $2.5\,\mu$m and $0.015^\circ$: a
 factor of about five hundred in translation and of more than a hundred in
 rotation.
@@ -551,24 +742,36 @@ It attained the \emph{smallest} final feature error of the three, lower by
 1.6\%, at a pose error larger by a factor of five hundred, and its pose changed
 by less than one part in $10^4$ over the last two hundred iterations.
 
-% (c) "Against that, the chapter also measured ..." paragraph, end:
+% (c) "Against that, the chapter also measured ..." paragraph, from "On the
+%     clean target" to the end of the paragraph ("... paid knowingly."):
 On the clean target the weighted variants are the less accurate, by up to a
 third of a degree in rotation and half a millimetre in translation, and the
 degradation falls almost entirely on the depth and on a tilt of the camera ---
 the two degrees of freedom that a fronto-parallel photometric measurement
-constrains least securely. The weight maps of Section~4.7.3 show why the
-penalty does not disappear at convergence: the scale is estimated from the
-residuals and contracts with them, so the mean weight on a clean scene at
-convergence is 0.761 and fewer than one position in five carries full weight.
+constrains least securely. The penalty is not an offset of the final pose,
+which on an uncorrupted scene remains the desired pose for every variant, but
+a slower approach to it: the weighted variants converge at 0.49 to 0.76 of the
+rate the gain prescribes, against 1.12 to 1.15 without weighting. The weight
+maps of Section~4.7.3 show why the penalty does not disappear at convergence:
+the scale is estimated from the residuals and contracts with them, so the mean
+weight on a clean scene at convergence is 0.761 and fewer than one position in
+five carries full weight. It is a cost worth paying at the exchange rate the
+occlusion experiment establishes, but it should be paid knowingly.
 
-% (d) "The weight maps also settled ..." paragraph, third sentence
-%     (the earlier text said "a third", which contradicted the 13.6%):
-At the first iteration the misalignment residual dominates the image, the
-robust scale is large in proportion, and at most a tenth of the occluded region
-is rejected --- against one in seven of the clean scene's valid positions
-carried below a quarter weight, which is the over-rejection that motivated the
-structure normalisation in the first place and which the normalisation reduces
-but does not remove.
+% (d) "The weight maps also settled ..." paragraph, first three sentences,
+%     up to "... reduces but does not remove." (the occluder is down-weighted
+%     from the first iteration; "a third" contradicted the 13.6%):
+The weight maps also settled how the mechanism operates. The rejection of the
+occluder is begun at the outset but completed only by the convergence. At the
+first iteration the misalignment residual dominates the image and the robust
+scale is large in proportion, so that the occluder, although already
+down-weighted to a mean weight of 0.37 against 0.85 for the same positions of
+the clean scene, is rejected outright at only one position in six. One in seven
+of the clean scene's valid positions is then held below a quarter weight, but
+these are positions of weak structure, which carry 0.5\% of the structure
+energy; whether the residual-based estimator's early down-weighting falls
+instead on strongly structured positions is not established, since its weights
+were not recorded.
 
 % (e) "Three further findings ..." paragraph, from "The third is the most
 %     useful" to the end of the paragraph:
@@ -579,14 +782,18 @@ the cube of the error and the nominal runs slow to a crawl while a misalignment
 of about a millimetre remains. Under occlusion the intensity error cannot
 decay, a fixed residual persisting wherever the reference has no counterpart,
 so the gain is held between 44 and 105 times higher, the cubic collapse is
-replaced by a velocity linear in the error, and the final accuracy of the
-weighted variants improves by more than two and a half orders of magnitude.
+replaced by a velocity linear in the error, and the final translational error
+of the weighted variants is more than two and a half orders of magnitude
+smaller, the rotational error 23 to 36 times smaller.
 The intensity error makes the mechanism directly visible: at iteration 600 it
 stands at 15 grey levels root-mean-square under occlusion against 1.5 to 2.2 on
-the clean scene. The slowing of the nominal runs is therefore a property of the
-gain schedule inherited from the implementation and not of the weighting or of
-the features, and a gain that does not vanish with the error is the single most
-valuable improvement the chapter identifies.
+the clean scene. The slowing of the nominal runs is therefore attributed to the
+gain schedule inherited from the implementation, the weighting lowering the
+rate of the final approach further, and a gain that does not vanish with the
+error is the single most valuable improvement the chapter identifies. That such
+a gain would bring the nominal runs to the accuracy of the occluded ones is a
+prediction, not a result, since the two configurations differ in the scene as
+well as in the gain.
 
 % (f) "What the chapter does not establish ..." paragraph, third sentence:
 Each figure rests on one run from one initial pose, and the two weighted
@@ -603,12 +810,14 @@ systematic.
 The one difference observed between the two is in the proposal's favour,
 though it concerns the speed of convergence rather than its outcome: the
 residual-based variant leaves the initial pose slowly, its rotational error
-still above $13^\circ$ after fifty iterations in both scenes, while the
-structure-informed variant follows the unweighted baseline and, under
-occlusion, brings its translational error below $10\,\mu$m in 124 iterations
-against 205. This is the early over-rejection that motivated the structure
+still above $13^\circ$ after fifty iterations in both scenes, and approaches
+its equilibrium more slowly thereafter, while the structure-informed variant
+stays close to the unweighted baseline and, under occlusion, brings its
+translational error below $10\,\mu$m in 124 iterations against 205. This is
+consistent with the early over-rejection that motivated the structure
 normalisation, observed in its consequence; a single initial pose cannot
-establish it as systematic.
+establish it as systematic, and the weight maps of the residual-based variant,
+which were not recorded, would be needed to confirm the mechanism.
 
 % (h) last paragraph of 4.8 ("The contribution of the chapter ..."), last
 %     sentence:
@@ -623,9 +832,9 @@ by them.
 % follows it ("Two further results qualify these findings")
 % ---------------------------------------------------------------------
 Chapter~4 answered the second research question and made the treatment of
-occlusion active through the weighted control law (4). Under an occlusion
+occlusion active through the weighted control law (4.4). Under an occlusion
 covering 5.8 to 7.4\% of the measurements, the unweighted scheme settled
-$1249\,\mu$m and $1.50^\circ$ from the desired pose, against $2.50\,\mu$m and
+$1250\,\mu$m and $1.50^\circ$ from the desired pose, against $2.50\,\mu$m and
 $0.0143^\circ$ with the residual-based Tukey weighting and $2.43\,\mu$m and
 $0.0133^\circ$ with the Hermite-informed weighting: robust weighting reduced
 the translational error by a factor of about five hundred, and the rotational
@@ -634,9 +843,9 @@ unweighted scheme is as significant as its magnitude. The scheme neither
 diverged nor stalled; it reached the lowest final cost of the three variants,
 1.6\% below that of the weighted ones, at a pose error some five hundred times
 larger. The occluded measurements do not raise the minimum of the cost; they
-displace the pose at which it is attained. No criterion computed from the same
-measurements can therefore detect the failure, which establishes occlusion as
-a problem of estimation rather than of optimisation, and robust weighting as a
+displace the pose at which it is attained. The value of the cost can therefore not reveal
+the failure, although the spatial distribution of the residuals can, which
+establishes occlusion as a problem of estimation rather than of optimisation, and robust weighting as a
 condition of the usefulness of a direct scheme rather than a refinement of it.
 
 The chapter also measured what robustness costs when there is nothing to
@@ -648,13 +857,16 @@ degradation is concentrated on the depth and on a tilt of the camera, which
 are the directions least constrained by a fronto-parallel photometric
 measurement, consistently with the residual depth error observed in
 Chapter~3. Because the robust scale contracts with the residuals, the
-weighting remains active at convergence, and this cost is permanent rather
-than transient. The weight maps of the Hermite-informed variant showed,
-moreover, that the rejection of the occluder is produced by the convergence
-rather than being a precondition for it: at the first iteration, the occluded
-and unoccluded scenes were almost indistinguishable, with 4.2 and 3.5\% of the
-positions rejected respectively, whereas at convergence the occluder was
-rejected as a solid region, with 9.4\% of the positions rejected against 0.9\%
+weighting remains active at convergence; the cost is not an offset of the final
+pose, which remains the desired pose for every variant, but a slower approach
+to it, the weighted variants converging at 0.49 to 0.76 of the rate prescribed
+by the gain against 1.12 to 1.15 without weighting. The weight maps of the
+Hermite-informed variant showed, moreover, that the rejection of the occluder
+is begun at the outset and completed by the convergence: at the first iteration
+the occluder was already down-weighted, to a mean weight of 0.37 against 0.85
+for the same positions of the unoccluded scene, but only one of its positions
+in six was rejected outright, whereas at convergence it was rejected as a solid
+region, with 9.4\% of the positions rejected against 0.9\%
 on the unoccluded scene.
 
 Two further results qualify these findings. First, the Hermite-informed
@@ -664,18 +876,19 @@ weighting: it attained the smaller error in both translation and rotation, by
 on the basis of a single run of each. It did, however, leave the initial pose
 faster: the Tukey weighting kept the rotational error above $13^\circ$ for the
 first fifty iterations in both scenes, whereas the Hermite-informed weighting
-followed the unweighted scheme and, under occlusion, brought the translational
+stayed close to the unweighted scheme and, under occlusion, brought the translational
 error below $10\,\mu$m in 124 iterations against 205. The proposed weighting reaches a
 comparable accuracy by a different route, suppressing measurements for the
 structure that the image lacks rather than for their disagreement with a pose
 estimate that is itself in error. Second, the slowing of the nominal runs was
-traced to the gain schedule inherited from the implementation, and not to the
-features or to the weighting: under occlusion, the persistent residual
-maintained the gain between 44 and 105 times higher than at the end of the
-corresponding nominal run, and the final accuracy of the weighted variants
-improved by more than two and a half orders of magnitude. A gain that does not
-vanish with the error is therefore the most valuable improvement identified by
-the chapter.
+attributed to the gain schedule inherited from the implementation, the
+weighting lowering the rate of the final approach further: under occlusion,
+the persistent residual maintained the gain between 44 and 105 times higher
+than at the end of the corresponding nominal run, and the final translational
+error of the weighted variants was more than two and a half orders of
+magnitude smaller. A gain that does not vanish with the error is therefore the
+most valuable improvement identified by the chapter, although that it would
+bring an uncorrupted scene to the same accuracy remains to be shown.
 
 % Limitations, item 4, last sentence ("measurements" becomes "positions"):
 % "... with 13.6% of them held below a quarter weight at the first iteration

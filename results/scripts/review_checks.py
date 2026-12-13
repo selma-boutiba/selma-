@@ -146,8 +146,10 @@ def main():
         else:
             O = dilate(Z, 4) & INT
             wc = pgm("wmap_v3fo_clean_1")
-            print(f"      occluder positions rejected at iteration 1: {100 * (rej & O).sum() / O.sum():.1f}% (occluded run), "
-                  f"{100 * ((wc <= 2) & O).sum() / O.sum():.1f}% of the same positions in the clean run")
+            for nm, wm in (("occluded run", w), ("clean run, same positions", wc)):
+                v = wm[O] / 255.0
+                print(f"      occluder positions at iteration 1, {nm}: mean weight {v.mean():.3f}, "
+                      f"below a quarter {100 * (v < 0.25).mean():.1f}%, rejected {100 * (wm[O] <= 2).mean():.1f}%")
 
     print("\n4. Variant 3 weights against the structure measure G (clean scene; occluded scene outside the occluder)")
     edges = [0, 1, 9, 26, 51, 85, 128, 192, 255, 256]
