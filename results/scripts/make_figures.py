@@ -1,19 +1,22 @@
-"""Figures 4.3-4.5 and 4.7-4.9 of Chapter 4, redrawn from the logs of the reruns.
+"""Figures 4.3-4.5 and 4.7-4.9 of Chapter 4, redrawn from the logs of the reruns, in the
+style of the ViSP plot window used for the other chapters (colours, legend and axes).
 
 Usage (from the repository root):  python3 -I results/scripts/make_figures.py
 Reads results/logs/log_<run>.csv; writes one vector PDF per panel to results/figures/
 (fig4_<n>a.pdf: camera velocity, fig4_<n>b.pdf: pose error, fig4_<n>c.pdf: feature error)
-and a PNG preview of each figure to results/figures/preview/.
-Each panel is drawn at its printed size, a third of a 16 cm text width.
+and PNG previews to results/figures/preview/. Each panel is drawn at its printed size,
+a third of a 16 cm text width.
 """
 import csv
+import math
 import os
 
 import matplotlib
 
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
-from matplotlib.ticker import LogLocator, NullFormatter  # noqa: E402
+from matplotlib.font_manager import FontProperties  # noqa: E402
+from matplotlib.ticker import FormatStrFormatter, FuncFormatter, MaxNLocator, MultipleLocator  # noqa: E402
 from PIL import Image  # noqa: E402
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
@@ -24,16 +27,16 @@ FIGURES = {          # figure number -> run
     "4_3": "v1_clean", "4_4": "v2_clean", "4_5": "v3fo_clean",
     "4_7": "v1_occ", "4_8": "v2_occ", "4_9": "v3fo_occ",
 }
-COLOURS = ("#0072B2", "#D55E00", "#009E73")      # x, y, z (colour-blind safe)
+# vpColor::purple, green, red, orange, cyan, blue: the colours of the ViSP plot window
+VISP = ("#800080", "#00FF00", "#FF0000", "#FFA500", "#00FFFF", "#0000FF")
 PANEL = (2.05, 1.70)                              # inches
+LEGEND = FontProperties(family="STIXGeneral", style="italic", size=8)
+ITALIC = FontProperties(family="STIXGeneral", style="italic", size=6.5)
 
 plt.rcParams.update({
-    "font.family": "STIXGeneral", "mathtext.fontset": "stix", "font.size": 7,
-    "axes.linewidth": 0.5, "axes.labelsize": 7, "axes.titlesize": 7,
-    "xtick.labelsize": 6.5, "ytick.labelsize": 6.5,
-    "xtick.major.width": 0.5, "ytick.major.width": 0.5,
-    "xtick.major.size": 2.5, "ytick.major.size": 2.5,
-    "legend.fontsize": 6, "lines.linewidth": 0.8,
+    "font.family": "DejaVu Sans", "font.size": 6, "mathtext.fontset": "stix",
+    "axes.linewidth": 0.6, "xtick.labelsize": 6, "ytick.labelsize": 6,
+    "xtick.major.size": 0, "ytick.major.size": 2, "ytick.major.width": 0.6,
     "axes.spines.top": False, "axes.spines.right": False,
     "pdf.fonttype": 42, "savefig.dpi": 300,
 })
@@ -44,47 +47,66 @@ def load(run):
         return [{k: float(v) for k, v in r.items()} for r in csv.DictReader(f)]
 
 
-def six(ax, it, R, keys, labels):
-    for i, (k, lab) in enumerate(zip(keys, labels)):
-        ax.plot(it, [r[k] for r in R], color=COLOURS[i % 3],
-                linestyle="-" if i < 3 else (0, (3.5, 1.5)), label=lab)
-    ax.axhline(0.0, color="0.6", linewidth=0.4, zorder=0)
-    ax.legend(loc="upper right", ncol=2, frameon=False, handlelength=2.0,
-              columnspacing=0.8, handletextpad=0.4, borderaxespad=0.2)
+def axes_common(ax, unit, y_axis_at):
+    ax.set_xlim(0, 650)
+    ax.xaxis.set_major_locator(MultipleLocator(100))
+    ax.yaxis.set_major_locator(MaxNLocator(nbins=9))
+    ax.grid(True, color="0.72", linewidth=0.4, linestyle="-.")
+    ax.spines["bottom"].set_visible(False)
+    ax.annotate("", xy=(1.0, y_axis_at), xytext=(0.0, y_axis_at),
+                xycoords=("axes fraction", "data"), textcoords=("axes fraction", "data"),
+                arrowprops=dict(arrowstyle="-|>", linewidth=0.6, color="black",
+                                mutation_scale=6, shrinkA=0, shrinkB=0))
+    ax.text(0.03, 0.985, unit, transform=ax.transAxes, va="top", ha="left", fontsize=6,
+            bbox=dict(facecolor="white", edgecolor="none", pad=0.6))
+    ax.set_xlabel("iteration", loc="right", fontproperties=ITALIC, labelpad=1)
 
 
-def finish(ax, ylabel):
-    ax.set_xlim(0, 600)
-    ax.set_xticks([0, 100, 200, 300, 400, 500, 600])
-    ax.set_xlabel("iteration")
-    ax.set_ylabel(ylabel)
-    ax.grid(True, color="0.85", linewidth=0.3)
+def six_curves(R, keys, labels, unit):
+    f, ax = plt.subplots(figsize=PANEL, layout="constrained")
+    it = [r["iter"] for r in R]
+    for k, lab, c in zip(keys, labels, VISP):
+        ax.plot(it, [r[k] for r in R], color=c, linewidth=1.0, label=lab)
+    lo = min(min(r[k] for r in R) for k in keys)
+    hi = max(max(r[k] for r in R) for k in keys)
+    span = hi - lo
+    ax.set_ylim(lo - 0.08 * span, hi + 0.80 * span)       # room for the legend above the curves
+    ax.yaxis.set_major_formatter(FormatStrFormatter("%.2f"))
+    axes_common(ax, unit, 0.0)
+    ax.legend(loc="upper right", prop=LEGEND, labelcolor="linecolor", frameon=False,
+              markerfirst=False, handlelength=1.8, handletextpad=0.5, labelspacing=0.15,
+              borderaxespad=0.1)
+    for line in ax.get_legend().get_lines():
+        line.set_linewidth(1.6)
+    return f
+
+
+def error_curve(R):
+    f, ax = plt.subplots(figsize=PANEL, layout="constrained")
+    e2 = [r["e2"] for r in R]
+    ax.plot([r["iter"] for r in R], e2, color="#0000FF", linewidth=1.0, label=r"$\|e\|^2$")
+    ax.set_ylim(0, 1.5 * max(e2))
+    p = int(math.floor(math.log10(1.5 * max(e2))))   # power of ten shown above the axis, as in ViSP
+    ax.yaxis.set_major_formatter(FuncFormatter(lambda v, _: f"{v / 10 ** p:.2f}"))
+    ax.text(0.0, 1.0, rf"$\times 10^{{{p}}}$", transform=ax.transAxes, va="bottom", ha="center", fontsize=6)
+    axes_common(ax, "", 0.0)
+    leg = ax.legend(loc="center right", frameon=False, markerfirst=False, handlelength=2.2,
+                    handletextpad=0.4, borderaxespad=0.2, labelcolor="linecolor",
+                    prop=FontProperties(family="STIXGeneral", size=8))
+    for line in leg.get_lines():
+        line.set_linewidth(0.8)
+    return f
 
 
 def panels(run):
     R = load(run)
-    it = [r["iter"] for r in R]
-    figs = []
-    f, ax = plt.subplots(figsize=PANEL, layout="constrained")
-    six(ax, it, R, ("vx", "vy", "vz", "wx", "wy", "wz"),
-        (r"$v_x$", r"$v_y$", r"$v_z$", r"$\omega_x$", r"$\omega_y$", r"$\omega_z$"))
-    finish(ax, r"$\mathbf{v}$ (m/s),  $\boldsymbol{\omega}$ (rad/s)")
-    figs.append(f)
-    f, ax = plt.subplots(figsize=PANEL, layout="constrained")
-    six(ax, it, R, ("dtx_m", "dty_m", "dtz_m", "dthux_rad", "dthuy_rad", "dthuz_rad"),
-        (r"$\Delta T_x$", r"$\Delta T_y$", r"$\Delta T_z$",
-         r"$\Delta\omega_x$", r"$\Delta\omega_y$", r"$\Delta\omega_z$"))
-    finish(ax, r"$\Delta\mathbf{T}$ (m),  $\Delta\boldsymbol{\omega}$ (rad)")
-    figs.append(f)
-    f, ax = plt.subplots(figsize=PANEL, layout="constrained")
-    ax.semilogy(it, [r["e2"] for r in R], color="#000000")
-    ax.set_ylim(1e7, 1e12)                        # same decades in all six figures
-    ax.yaxis.set_major_locator(LogLocator(base=10, numticks=8))
-    ax.yaxis.set_minor_locator(LogLocator(base=10, subs=range(2, 10), numticks=60))
-    ax.yaxis.set_minor_formatter(NullFormatter())
-    finish(ax, r"$\|\mathbf{e}\|^2$")
-    figs.append(f)
-    return R, figs
+    return R, [
+        six_curves(R, ("vx", "vy", "vz", "wx", "wy", "wz"),
+                   ("vx", "vy", "vz", "wx", "wy", "wz"), "v(m/s),w(rad/s)"),
+        six_curves(R, ("dtx_m", "dty_m", "dtz_m", "dthux_rad", "dthuy_rad", "dthuz_rad"),
+                   ("dx", "dy", "dz", "drx", "dry", "drz"), "d(m),dr(rad)"),
+        error_curve(R),
+    ]
 
 
 def main():
@@ -104,8 +126,7 @@ def main():
             sheet.paste(i, (x, 0))
             x += i.width + 10
         sheet.save(os.path.join(PREVIEW, f"fig{num}.png"))
-        print(f"Figure {num.replace('_', '.')}: {run}, iterations {int(R[0]['iter'])}-{int(R[-1]['iter'])}, "
-              f"|e|^2 {R[0]['e2']:.3g} -> {R[-1]['e2']:.3g}")
+        print(f"Figure {num.replace('_', '.')}: {run}, iterations {int(R[0]['iter'])}-{int(R[-1]['iter'])}")
 
 
 if __name__ == "__main__":
