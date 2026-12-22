@@ -525,6 +525,15 @@ void init()
 		}
 		#endif
 		vpImageTools::imageDifference(I, Id, Idiff);
+		// [FIG] Images for Figures 4.2 and 4.6 and the occluder count (C2): the
+		// current image I and the image error Idiff, as displayed, at iterations 1
+		// and P1_NITER; the desired image I* once.
+		if (iter == 2 || iter == P1_NITER + 1) {
+			const std::string figSfx = "_" + p1Tag + "_" + std::to_string(iter - 1) + ".pgm";
+			vpImageIo::write(I, "img" + figSfx);
+			vpImageIo::write(Idiff, "idiff" + figSfx);
+			if (iter == 2) vpImageIo::write(Id, "imgd_" + p1Tag + ".pgm");
+		}
 		#if defined(VISP_HAVE_X11) || defined(VISP_HAVE_GDI) || defined(VISP_HAVE_GTK) 
 		if (opt_display) {
 			vpDisplay::display(Idiff);
@@ -591,6 +600,22 @@ void init()
 		w.resize(error.getRows());
 		w = 1;
 		robust.MEstimator(vpRobust::TUKEY, error, w);
+		// [C1] Weight map of Variant 2, written as in Variant 3: mean of the four scale
+		// weights at each position, 0..255, mid-grey border, at iterations 1 and P1_NITER.
+		if (iter == 2 || iter == P1_NITER + 1) {
+			const unsigned int wIn = I.getWidth() - 2 * bord, hIn = I.getHeight() - 2 * bord;
+			const unsigned int nbIn = wIn * hIn;
+			if (nbIn > 0 && w.getRows() == 4 * nbIn) {
+				vpImage<unsigned char> Iw(I.getHeight(), I.getWidth(), 128);
+				for (unsigned int k = 0; k < nbIn; k++) {
+					double m = 0.25 * (w[k] + w[nbIn + k] + w[2 * nbIn + k] + w[3 * nbIn + k]);
+					if (m < 0.0) m = 0.0;
+					if (m > 1.0) m = 1.0;
+					Iw[bord + k / wIn][bord + k % wIn] = (unsigned char)(255.0 * m + 0.5);
+				}
+				vpImageIo::write(Iw, "wmap_" + p1Tag + "_" + std::to_string(iter - 1) + ".pgm");
+			}
+		}
 
 		Lp.resize(Lsd.getRows(), Lsd.getCols());
 		error_p.resize(error.getRows());

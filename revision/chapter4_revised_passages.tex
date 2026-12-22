@@ -904,3 +904,82 @@ bring an uncorrupted scene to the same accuracy remains to be shown.
 % Limitations, item 4, last sentence ("measurements" becomes "positions"):
 % "... with 13.6% of them held below a quarter weight at the first iteration
 %  on the unoccluded target."  -> unchanged values; read "positions".
+
+
+% =====================================================================
+% FIGURES. Files in results/figures/; in each \includegraphics change only
+% the file name. Panel letters stay in your subfigure captions.
+% =====================================================================
+
+% ---------------------------------------------------------------------
+% Figure 4.1: fig4_1a.png (a), fig4_1b.png (b); caption: last sentence as
+% given above in the block "Figure 4.1, caption, last sentence".
+% Figure 4.2: panels (a)-(c) unchanged; panel (d) awaits run A of
+% rerun/README.md. Caption, "(d) final image error at convergence
+% (Variant 1,2 and 3)" becomes:
+% ---------------------------------------------------------------------
+(d) final image error at iteration 600 (Variants 1, 2 and 3).
+
+
+% ---------------------------------------------------------------------
+% Figure 4.3: fig4_3a.pdf, fig4_3b.pdf, fig4_3c.pdf; caption. Panel (c)
+% shows the sum of squares, as the old plot did, not the norm.
+% ---------------------------------------------------------------------
+\caption{Nominal case, Variant~1 (no weighting, $\mathbf D=\mathbf I$), over the
+600 iterations: (a) camera velocity, translational components in m\,s$^{-1}$
+(solid) and rotational components in rad\,s$^{-1}$ (dashed); (b) pose error,
+translation in m (solid) and rotation in rad (dashed); (c) feature error
+$\|\mathbf e\|^2=\|\mathbf R-\mathbf R^*\|^2$, on a logarithmic scale. The $x$,
+$y$ and $z$ components are drawn in blue, red and green.}
+
+
+% ---------------------------------------------------------------------
+% Figure 4.4: fig4_4a.pdf, fig4_4b.pdf, fig4_4c.pdf; caption
+% ---------------------------------------------------------------------
+\caption{Nominal case, Variant~2 (Tukey weighting); panels and conventions as in
+Figure~4.3.}
+
+
+% ---------------------------------------------------------------------
+% Figure 4.5: fig4_5a.pdf, fig4_5b.pdf, fig4_5c.pdf; caption
+% ---------------------------------------------------------------------
+\caption{Nominal case, Variant~3 (Hermite-informed weighting); panels and
+conventions as in Figure~4.3.}
+
+
+% ---------------------------------------------------------------------
+% Figure 4.6: panels (a)-(c) unchanged; (d) awaits run B and (e) run C of
+% rerun/README.md. Caption, "(d) final image error (V1); (e) final image
+% error (V2 and V3)" becomes:
+% ---------------------------------------------------------------------
+(d) final image error at iteration 600 (Variant~1); (e) final image error at
+iteration 600 (Variants 2 and 3).
+
+
+% ---------------------------------------------------------------------
+% Figure 4.7: fig4_7a.pdf, fig4_7b.pdf, fig4_7c.pdf; caption
+% ---------------------------------------------------------------------
+\caption{Occlusion case, Variant~1 (no weighting, $\mathbf D=\mathbf I$); panels
+and conventions as in Figure~4.3.}
+
+
+% ---------------------------------------------------------------------
+% Figure 4.8: fig4_8a.pdf, fig4_8b.pdf, fig4_8c.pdf; caption
+% ---------------------------------------------------------------------
+\caption{Occlusion case, Variant~2 (Tukey weighting); panels and conventions as
+in Figure~4.3.}
+
+
+% ---------------------------------------------------------------------
+% Figure 4.9: fig4_9a.pdf, fig4_9b.pdf, fig4_9c.pdf; caption
+% ---------------------------------------------------------------------
+\caption{Occlusion case, Variant~3 (Hermite-informed weighting); panels and
+conventions as in Figure~4.3.}
+
+
+% ---------------------------------------------------------------------
+% Figure 4.10: fig4_10a.png (a, clean, iteration 1), fig4_10b.png (b, clean,
+% iteration 600), fig4_10c.png (c, occluded, iteration 1), fig4_10d.png (d,
+% occluded, iteration 600); caption: the block "Figure 4.10, caption" above.
+% ---------------------------------------------------------------------
+%%% no further change

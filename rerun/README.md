@@ -57,3 +57,28 @@ The settings keep `./peppers.jpg` and `./peppers_o_b.jpg`. Your runs gave
 $\|\mathbf e_I\|^2 = 4.06\times10^{8}$ at the first iteration, which is the value reported in
 §4.7.1. These files therefore appear to hold the target of the chapter despite their names.
 Change the names at the top of each file only if they do not.
+
+## Images for Figures 4.2 and 4.6, and experiment C1 (five runs)
+
+The three programs now also write, at iterations 1 and 600 (blocks marked `[FIG]`):
+
+| File | Content |
+|---|---|
+| `imgd_<run>.pgm` | desired image $\mathbf I^*$ (written once) |
+| `img_<run>_1.pgm`, `img_<run>_600.pgm` | current image $\mathbf I$ |
+| `idiff_<run>_1.pgm`, `idiff_<run>_600.pgm` | image error as displayed in the `Idiff` window |
+
+Variant 2 also writes its weight map, `wmap_<run>_1.pgm` and `wmap_<run>_600.pgm`, in the same
+format as Variant 3 (block `[C1]`). Nothing else changes: the logs and the `###` lines are the
+same as in the earlier runs.
+
+| Run | Project | `P1_OCCLUDED` | `P1_G_FIRST_ORDER` | Gives |
+|---|---|---|---|---|
+| A | V1 | 0 | – | Figure 4.2 (a)–(d) |
+| B | V1 | 1 | – | Figure 4.6 (a)–(d), occluder count at iteration 1 (C2) |
+| C | V3 | 1 | 1 | Figure 4.6 (e), occluder count at the desired pose (C2) |
+| D | V2 | 0 | – | weight maps for C1; Figure 4.2 (d) for Variant 2 |
+| E | V2 | 1 | – | weight maps for C1; Figure 4.6 (e) for Variant 2 |
+
+Runs A, B and C are needed for the figures; D and E settle the `%%% VERIFY (C1)` comments.
+Send every `.pgm` file whose name starts with `img`, `idiff`, `imgd` or `wmap_v2`.

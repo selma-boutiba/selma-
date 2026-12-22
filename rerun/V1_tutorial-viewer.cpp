@@ -522,6 +522,15 @@ void init()
 		}
 		#endif
 		vpImageTools::imageDifference(I, Id, Idiff);
+		// [FIG] Images for Figures 4.2 and 4.6 and the occluder count (C2): the
+		// current image I and the image error Idiff, as displayed, at iterations 1
+		// and P1_NITER; the desired image I* once.
+		if (iter == 2 || iter == P1_NITER + 1) {
+			const std::string figSfx = "_" + p1Tag + "_" + std::to_string(iter - 1) + ".pgm";
+			vpImageIo::write(I, "img" + figSfx);
+			vpImageIo::write(Idiff, "idiff" + figSfx);
+			if (iter == 2) vpImageIo::write(Id, "imgd_" + p1Tag + ".pgm");
+		}
 		#if defined(VISP_HAVE_X11) || defined(VISP_HAVE_GDI) || defined(VISP_HAVE_GTK) 
 		if (opt_display) {
 			vpDisplay::display(Idiff);
