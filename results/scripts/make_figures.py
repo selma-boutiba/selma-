@@ -47,7 +47,7 @@ def load(run):
         return [{k: float(v) for k, v in r.items()} for r in csv.DictReader(f)]
 
 
-def axes_common(ax, unit, y_axis_at):
+def axes_common(ax, unit, y_axis_at, name):
     ax.set_xlim(0, 650)
     ax.xaxis.set_major_locator(MultipleLocator(100))
     ax.yaxis.set_major_locator(MaxNLocator(nbins=9))
@@ -60,9 +60,10 @@ def axes_common(ax, unit, y_axis_at):
     ax.text(0.03, 0.985, unit, transform=ax.transAxes, va="top", ha="left", fontsize=6,
             bbox=dict(facecolor="white", edgecolor="none", pad=0.6))
     ax.set_xlabel("iteration", loc="right", fontproperties=ITALIC, labelpad=1)
+    ax.set_ylabel(name, fontproperties=ITALIC, labelpad=2)
 
 
-def six_curves(R, keys, labels, unit):
+def six_curves(R, keys, labels, unit, name):
     f, ax = plt.subplots(figsize=PANEL, layout="constrained")
     it = [r["iter"] for r in R]
     for k, lab, c in zip(keys, labels, VISP):
@@ -72,7 +73,7 @@ def six_curves(R, keys, labels, unit):
     span = hi - lo
     ax.set_ylim(lo - 0.08 * span, hi + 0.80 * span)       # room for the legend above the curves
     ax.yaxis.set_major_formatter(FormatStrFormatter("%.2f"))
-    axes_common(ax, unit, 0.0)
+    axes_common(ax, unit, 0.0, name)
     ax.legend(loc="upper right", prop=LEGEND, labelcolor="linecolor", frameon=False,
               markerfirst=False, handlelength=1.8, handletextpad=0.5, labelspacing=0.15,
               borderaxespad=0.1)
@@ -89,7 +90,7 @@ def error_curve(R):
     p = int(math.floor(math.log10(1.5 * max(e2))))   # power of ten shown above the axis, as in ViSP
     ax.yaxis.set_major_formatter(FuncFormatter(lambda v, _: f"{v / 10 ** p:.2f}"))
     ax.text(0.0, 1.0, rf"$\times 10^{{{p}}}$", transform=ax.transAxes, va="bottom", ha="center", fontsize=6)
-    axes_common(ax, "", 0.0)
+    axes_common(ax, "", 0.0, "feature error")
     leg = ax.legend(loc="center right", frameon=False, markerfirst=False, handlelength=2.2,
                     handletextpad=0.4, borderaxespad=0.2, labelcolor="linecolor",
                     prop=FontProperties(family="STIXGeneral", size=8))
@@ -102,9 +103,9 @@ def panels(run):
     R = load(run)
     return R, [
         six_curves(R, ("vx", "vy", "vz", "wx", "wy", "wz"),
-                   ("vx", "vy", "vz", "wx", "wy", "wz"), "v(m/s),w(rad/s)"),
+                   ("vx", "vy", "vz", "wx", "wy", "wz"), "v(m/s),w(rad/s)", "camera velocity"),
         six_curves(R, ("dtx_m", "dty_m", "dtz_m", "dthux_rad", "dthuy_rad", "dthuz_rad"),
-                   ("dx", "dy", "dz", "drx", "dry", "drz"), "d(m),dr(rad)"),
+                   ("dx", "dy", "dz", "drx", "dry", "drz"), "d(m),dr(rad)", "pose error"),
         error_curve(R),
     ]
 
