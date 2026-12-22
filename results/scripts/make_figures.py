@@ -3,7 +3,7 @@ style of the ViSP plot window used for the other chapters (colours, legend and a
 
 Usage (from the repository root):  python3 -I results/scripts/make_figures.py
 Reads results/logs/log_<run>.csv; writes one vector PDF per panel to results/figures/
-(fig4_<n>a.pdf: camera velocity, fig4_<n>b.pdf: pose error, fig4_<n>c.pdf: feature error)
+(fig4_<n>a.pdf: camera velocity, fig4_<n>b.pdf: pose error, fig4_<n>c.pdf: error norm ||e||)
 and PNG previews to results/figures/preview/. Each panel is drawn at its printed size,
 a third of a 16 cm text width.
 """
@@ -84,10 +84,10 @@ def six_curves(R, keys, labels, unit, name):
 
 def error_curve(R):
     f, ax = plt.subplots(figsize=PANEL, layout="constrained")
-    e2 = [r["e2"] for r in R]
-    ax.plot([r["iter"] for r in R], e2, color="#0000FF", linewidth=1.0, label=r"$\|e\|^2$")
-    ax.set_ylim(0, 1.5 * max(e2))
-    p = int(math.floor(math.log10(1.5 * max(e2))))   # power of ten shown above the axis, as in ViSP
+    e = [math.sqrt(r["e2"]) for r in R]               # the log holds the sum of squares; plot the norm
+    ax.plot([r["iter"] for r in R], e, color="#0000FF", linewidth=1.0, label=r"$\|e\|$")
+    ax.set_ylim(0, 1.5 * max(e))
+    p = int(math.floor(math.log10(1.5 * max(e))))    # power of ten shown above the axis, as in ViSP
     ax.yaxis.set_major_formatter(FuncFormatter(lambda v, _: f"{v / 10 ** p:.2f}"))
     ax.text(0.0, 1.0, rf"$\times 10^{{{p}}}$", transform=ax.transAxes, va="bottom", ha="center", fontsize=6)
     axes_common(ax, "", 0.0, "feature error")
