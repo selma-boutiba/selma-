@@ -82,3 +82,6 @@ same as in the earlier runs.
 
 Runs A, B and C are needed for the figures; D and E settle the `%%% VERIFY (C1)` comments.
 Send every `.pgm` file whose name starts with `img`, `idiff`, `imgd` or `wmap_v2`.
+
+The plot window shows the legends `vx` … `wz`, `dx` … `drz` and `||e||^2`, without titles
+(block `[FIGSTYLE]` in `init_visp_plot`). This changes only the display.

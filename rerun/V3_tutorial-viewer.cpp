@@ -1107,33 +1107,35 @@ init_visp_plot(vpPlot& ViSP_plot) {
 	}
 	
 	
-	ViSP_plot.setTitle(0, "camera velocities");
-	ViSP_plot.setUnitY(0," v(m/s),w(rad/s)"),
-      ViSP_plot.setUnitX(0,"iteration"),
+	// [FIGSTYLE] Legends and axis names of the plot window, as in the figures of
+	// the thesis; titles left empty. Display only: the computation is unchanged.
+	ViSP_plot.setTitle(0, "");
+	ViSP_plot.setUnitY(0, "v(m/s),w(rad/s)");
+	ViSP_plot.setUnitX(0, "iteration");
 	ViSP_plot.setGraphThickness(0, 2);
 	ViSP_plot.setGridThickness(0, 1);
-	ViSP_plot.setLegend(0, 0, "");
-	ViSP_plot.setLegend(0, 1, "");
-	ViSP_plot.setLegend(0, 2, "");
-	ViSP_plot.setLegend(0, 3, "");
-	ViSP_plot.setLegend(0, 4, "");
-	ViSP_plot.setLegend(0, 5, "");
-	ViSP_plot.setTitle(1, "errorpose");
-	ViSP_plot.setUnitY(1, "d(m),dr(rad)"),
-	ViSP_plot.setUnitX(1, "iteration"),
+	ViSP_plot.setLegend(0, 0, "vx");
+	ViSP_plot.setLegend(0, 1, "vy");
+	ViSP_plot.setLegend(0, 2, "vz");
+	ViSP_plot.setLegend(0, 3, "wx");
+	ViSP_plot.setLegend(0, 4, "wy");
+	ViSP_plot.setLegend(0, 5, "wz");
+	ViSP_plot.setTitle(1, "");
+	ViSP_plot.setUnitY(1, "d(m),dr(rad)");
+	ViSP_plot.setUnitX(1, "iteration");
 	ViSP_plot.setGraphThickness(1, 2);
 	ViSP_plot.setGridThickness(1, 1);
-	ViSP_plot.setLegend(1, 0, "");
-	ViSP_plot.setLegend(1, 1, "");
-	ViSP_plot.setLegend(1, 2, "");
-	ViSP_plot.setLegend(1, 3, "");
-	ViSP_plot.setLegend(1, 4, "");
-	ViSP_plot.setLegend(1, 5, "");
-	ViSP_plot.setTitle(2, "err ");
-	ViSP_plot.setUnitX(2, "iteration"),
+	ViSP_plot.setLegend(1, 0, "dx");
+	ViSP_plot.setLegend(1, 1, "dy");
+	ViSP_plot.setLegend(1, 2, "dz");
+	ViSP_plot.setLegend(1, 3, "drx");
+	ViSP_plot.setLegend(1, 4, "dry");
+	ViSP_plot.setLegend(1, 5, "drz");
+	ViSP_plot.setTitle(2, "");
+	ViSP_plot.setUnitX(2, "iteration");
 	ViSP_plot.setGraphThickness(2, 2);
 	ViSP_plot.setGridThickness(2, 1);
-	ViSP_plot.setLegend(2, 5, "||e|| _____");
+	ViSP_plot.setLegend(2, 5, "||e||^2");
 	
 	
 	
